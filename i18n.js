@@ -131,6 +131,39 @@ const I18N_DATA = {
         subSpeedAccel: '速度与加速度',
         subInterpMotion: '插值运动',
 
+        // === Input 子分类 ===
+        subInputPlayer: '玩家与控制器',
+        subInputEnableDisable: '启用/禁用输入',
+        subInputController: '视角/控制器输入',
+        subInputKeyboardMouse: '键盘/鼠标',
+        subInputInputMode: '输入模式',
+        subInputKeys: '按键与轴值',
+
+        // === Math 子分类 ===
+        subMathArithmetic: '算术运算',
+        subMathVector: '向量运算',
+        subMathInterpolation: '插值与平滑',
+        subMathRangeClamp: '范围与限制',
+        subMathRandom: '随机',
+
+        // === Flow 子分类 ===
+        subFlowBranching: '分支与选择',
+        subFlowLoops: '循环',
+        subFlowTiming: '延迟与计时',
+        subFlowStateful: '状态控制',
+        subFlowDebug: '调试',
+
+        // === Collision 子分类 ===
+        subCollisionTrace: '射线/扫掠检测',
+        subCollisionOverlap: '重叠事件',
+        subCollisionHit: '命中结果',
+        subCollisionSettings: '碰撞设置',
+
+        // === Animation 子分类 ===
+        subAnimAnimInstance: '动画实例',
+        subAnimMontage: '蒙太奇',
+        subAnimPlayback: '播放与模式',
+
         // === 格式化信息 ===
         fmtType: '类型',
         fmtCategory: '分类',
@@ -259,6 +292,39 @@ const I18N_DATA = {
         subPhysicsForce: 'Physics Forces',
         subSpeedAccel: 'Speed & Acceleration',
         subInterpMotion: 'Interpolation',
+
+        // === Input subcategories ===
+        subInputPlayer: 'Player & Controller',
+        subInputEnableDisable: 'Enable/Disable Input',
+        subInputController: 'Controller Look Input',
+        subInputKeyboardMouse: 'Keyboard/Mouse',
+        subInputInputMode: 'Input Mode',
+        subInputKeys: 'Keys & Axis',
+
+        // === Math subcategories ===
+        subMathArithmetic: 'Arithmetic',
+        subMathVector: 'Vector Math',
+        subMathInterpolation: 'Interpolation',
+        subMathRangeClamp: 'Ranges & Clamp',
+        subMathRandom: 'Random',
+
+        // === Flow subcategories ===
+        subFlowBranching: 'Branching & Switch',
+        subFlowLoops: 'Loops',
+        subFlowTiming: 'Delay & Timing',
+        subFlowStateful: 'Stateful Control',
+        subFlowDebug: 'Debug',
+
+        // === Collision subcategories ===
+        subCollisionTrace: 'Traces & Sweeps',
+        subCollisionOverlap: 'Overlap Events',
+        subCollisionHit: 'Hit Result',
+        subCollisionSettings: 'Collision Settings',
+
+        // === Animation subcategories ===
+        subAnimAnimInstance: 'Anim Instance',
+        subAnimMontage: 'Montage',
+        subAnimPlayback: 'Playback & Mode',
 
         // === Format info ===
         fmtType: 'Type',

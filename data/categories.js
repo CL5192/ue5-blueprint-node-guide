@@ -22,60 +22,55 @@ const NODE_CATEGORIES = [
         name: '输入',
         enName: 'Input',
         icon: '🎮',
-        description: '键盘、鼠标、手柄等输入事件节点（即将推出）',
-        descEn: 'Keyboard, mouse, gamepad input event nodes (Coming soon)',
+        description: '键盘、鼠标、手柄、控制器输入相关节点',
+        descEn: 'Keyboard, mouse, gamepad and controller input related nodes',
         i18nKey: 'catInput',
         i18nDescKey: 'catInputDesc',
-        subCategories: [],
-        comingSoon: true
+        subCategories: ['player', 'enableDisable', 'controller', 'keyboardMouse', 'inputMode', 'keys']
     },
     {
         id: 'math',
         name: '数学',
         enName: 'Math',
         icon: '🔢',
-        description: '向量运算、数学函数、插值等（即将推出）',
-        descEn: 'Vector math, math functions, interpolation (Coming soon)',
+        description: '数学运算、向量运算、范围映射与插值等常用计算节点',
+        descEn: 'Math operations, vector math, range mapping and interpolation nodes',
         i18nKey: 'catMath',
         i18nDescKey: 'catMathDesc',
-        subCategories: [],
-        comingSoon: true
+        subCategories: ['arithmetic', 'vector', 'interpolation', 'rangeClamp', 'random']
     },
     {
         id: 'flow',
         name: '流程控制',
         enName: 'Flow Control',
         icon: '🔀',
-        description: 'Branch、ForLoop、Sequence 等流程控制（即将推出）',
-        descEn: 'Branch, ForLoop, Sequence and other flow control (Coming soon)',
+        description: 'Branch、Loop、Delay、Gate 等流程控制与调试节点',
+        descEn: 'Branch, loops, delay, gate and other flow control & debug nodes',
         i18nKey: 'catFlow',
         i18nDescKey: 'catFlowDesc',
-        subCategories: [],
-        comingSoon: true
+        subCategories: ['branching', 'loops', 'timing', 'stateful', 'debug']
     },
     {
         id: 'collision',
         name: '碰撞与检测',
         enName: 'Collision',
         icon: '💥',
-        description: '碰撞检测、重叠事件、射线检测（即将推出）',
-        descEn: 'Collision detection, overlap events, raycasting (Coming soon)',
+        description: '射线检测、重叠事件、命中结果与碰撞设置等',
+        descEn: 'Traces, overlap events, hit results and collision settings',
         i18nKey: 'catCollision',
         i18nDescKey: 'catCollisionDesc',
-        subCategories: [],
-        comingSoon: true
+        subCategories: ['trace', 'overlap', 'hit', 'settings']
     },
     {
         id: 'animation',
         name: '动画',
         enName: 'Animation',
         icon: '🎬',
-        description: '动画播放、蒙太奇、混合空间（即将推出）',
-        descEn: 'Animation playback, montage, blend spaces (Coming soon)',
+        description: 'AnimInstance、Montage 播放与动画模式等常用节点',
+        descEn: 'AnimInstance, montage playback and common animation control nodes',
         i18nKey: 'catAnimation',
         i18nDescKey: 'catAnimationDesc',
-        subCategories: [],
-        comingSoon: true
+        subCategories: ['animInstance', 'montage', 'playback']
     }
 ];
 

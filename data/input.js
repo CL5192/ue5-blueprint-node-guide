@@ -1,38 +1,271 @@
 /**
  * UE5 蓝图节点数据 - 输入模块 (Input)
  * 版本: UE 5.3 / 5.4
- * 
- * 此文件包含所有输入相关的节点数据
- * 目前为空，等待后续添加
+ *
+ * 注意：输入绑定（InputAction / InputAxis）通常与项目设置相关。
+ * 本模块优先收录“稳定存在、可通用学习”的输入相关节点。
  */
 
 const INPUT_SUB_CATEGORIES = {
-    // 未来可以添加：'keyboard', 'mouse', 'gamepad', 'touch' 等
+    player: 'subInputPlayer',
+    enableDisable: 'subInputEnableDisable',
+    controller: 'subInputController',
+    keyboardMouse: 'subInputKeyboardMouse',
+    inputMode: 'subInputInputMode',
+    keys: 'subInputKeys',
 };
 
 const INPUT_NODES = [
-    // 未来添加输入相关节点
-    // 例如：
-    // {
-    //     id: 'inp_action_jump',
-    //     name: '跳跃动作',
-    //     enName: 'Action Jump',
-    //     type: 'event',
-    //     category: 'input',
-    //     subCategory: 'keyboard',
-    //     ...
-    // }
+    {
+        id: 'inp_get_player_controller',
+        name: '获取玩家控制器',
+        enName: 'Get Player Controller',
+        type: 'pure',
+        category: 'input',
+        subCategory: 'player',
+        difficulty: 'essential',
+        frequency: 90,
+        description: '获取指定玩家索引的 PlayerController。单人游戏通常 Index=0。',
+        descEn: 'Gets the PlayerController for a player index. In single-player, Index=0.',
+        inputs: [
+            { name: 'Player Index', type: 'Int', desc: '玩家索引（默认0）', descEn: 'Player index (default 0)' }
+        ],
+        outputs: [
+            { name: 'Return Value', type: 'PlayerController', desc: '玩家控制器引用', descEn: 'PlayerController reference' }
+        ],
+        tips: '许多输入与视角节点都在 PlayerController 上（如获取鼠标位置、设置输入模式）。',
+        tipsEn: 'Many input/view related nodes are on PlayerController (mouse position, input mode, etc.).',
+        related: ['inp_enable_input', 'inp_get_mouse_position'],
+    },
+    {
+        id: 'inp_enable_input',
+        name: '启用输入',
+        enName: 'Enable Input',
+        type: 'function',
+        category: 'input',
+        subCategory: 'enableDisable',
+        difficulty: 'common',
+        frequency: 60,
+        description: '让一个 Actor 开始接收输入（通常与 PlayerController 配合）。',
+        descEn: 'Allows an Actor to start receiving input (typically with a PlayerController).',
+        inputs: [
+            { name: 'Target', type: 'Actor', desc: '目标 Actor', descEn: 'Target actor' },
+            { name: 'Player Controller', type: 'PlayerController', desc: '玩家控制器', descEn: 'PlayerController' },
+        ],
+        outputs: [],
+        tips: '交互物体常在玩家靠近时 Enable Input，离开时 Disable Input。但更推荐集中在 Pawn/Controller 处理输入，避免分散。',
+        tipsEn: 'Interactables may Enable Input when player is near and Disable when leaving. Prefer centralized input in Pawn/Controller to avoid scattered logic.',
+        related: ['inp_disable_input', 'inp_get_player_controller'],
+    },
+    {
+        id: 'inp_disable_input',
+        name: '禁用输入',
+        enName: 'Disable Input',
+        type: 'function',
+        category: 'input',
+        subCategory: 'enableDisable',
+        difficulty: 'common',
+        frequency: 55,
+        description: '停止一个 Actor 接收输入。',
+        descEn: 'Stops an Actor from receiving input.',
+        inputs: [
+            { name: 'Target', type: 'Actor', desc: '目标 Actor', descEn: 'Target actor' },
+            { name: 'Player Controller', type: 'PlayerController', desc: '玩家控制器', descEn: 'PlayerController' },
+        ],
+        outputs: [],
+        tips: '与 Enable Input 成对使用。若输入逻辑在 Pawn/Controller 中，这个节点用得更少。',
+        tipsEn: 'Paired with Enable Input. Less used if input is centralized in Pawn/Controller.',
+        related: ['inp_enable_input', 'inp_get_player_controller'],
+    },
+    {
+        id: 'inp_add_controller_yaw_input',
+        name: '添加控制器偏航输入',
+        enName: 'Add Controller Yaw Input',
+        type: 'function',
+        category: 'input',
+        subCategory: 'controller',
+        difficulty: 'essential',
+        frequency: 80,
+        description: '为控制器添加 Yaw（左右）旋转输入，常用于鼠标左右移动控制视角。',
+        descEn: 'Adds yaw (left/right) input to a controller. Common for mouse X look.',
+        inputs: [
+            { name: 'Target', type: 'Pawn', desc: '目标 Pawn（通常为 Self）', descEn: 'Target pawn (usually Self)' },
+            { name: 'Val', type: 'Float', desc: '输入值（常来自 Mouse X / Stick X）', descEn: 'Input value (Mouse X / stick X)' },
+        ],
+        outputs: [],
+        tips: '常见：Val = MouseX * Sensitivity。若镜头过快/过慢，调整灵敏度或输入缩放。',
+        tipsEn: 'Common: Val = MouseX * Sensitivity. Tune sensitivity/scaling for feel.',
+        related: ['inp_add_controller_pitch_input', 'mov_get_control_rotation'],
+    },
+    {
+        id: 'inp_add_controller_pitch_input',
+        name: '添加控制器俯仰输入',
+        enName: 'Add Controller Pitch Input',
+        type: 'function',
+        category: 'input',
+        subCategory: 'controller',
+        difficulty: 'essential',
+        frequency: 80,
+        description: '为控制器添加 Pitch（上下）旋转输入，常用于鼠标上下移动控制视角。',
+        descEn: 'Adds pitch (up/down) input to a controller. Common for mouse Y look.',
+        inputs: [
+            { name: 'Target', type: 'Pawn', desc: '目标 Pawn（通常为 Self）', descEn: 'Target pawn (usually Self)' },
+            { name: 'Val', type: 'Float', desc: '输入值（常来自 Mouse Y / Stick Y）', descEn: 'Input value (Mouse Y / stick Y)' },
+        ],
+        outputs: [],
+        tips: '很多游戏会对 Pitch 做 Clamp（限制抬头/低头角度），避免翻转。',
+        tipsEn: 'Many games clamp pitch to avoid flipping.',
+        related: ['math_clamp_float', 'inp_add_controller_yaw_input'],
+    },
+    {
+        id: 'inp_get_mouse_position',
+        name: '获取鼠标位置',
+        enName: 'Get Mouse Position',
+        type: 'function',
+        category: 'input',
+        subCategory: 'keyboardMouse',
+        difficulty: 'common',
+        frequency: 60,
+        description: '获取当前鼠标在屏幕上的位置（像素坐标）。',
+        descEn: 'Gets current mouse position in screen space (pixel coordinates).',
+        inputs: [
+            { name: 'Target', type: 'PlayerController', desc: '玩家控制器', descEn: 'PlayerController' },
+        ],
+        outputs: [
+            { name: 'Location X', type: 'Float', desc: 'X 坐标', descEn: 'X' },
+            { name: 'Location Y', type: 'Float', desc: 'Y 坐标', descEn: 'Y' },
+            { name: 'Return Value', type: 'Boolean', desc: '是否获取成功', descEn: 'Success' },
+        ],
+        tips: '常用于 UI 交互、屏幕空间指示器、鼠标拾取等。',
+        tipsEn: 'Useful for UI interactions, screen indicators, mouse picking, etc.',
+        related: ['inp_get_player_controller', 'flow_branch'],
+    },
+    {
+        id: 'inp_set_input_mode_game_only',
+        name: '设置输入模式(仅游戏)',
+        enName: 'Set Input Mode Game Only',
+        type: 'function',
+        category: 'input',
+        subCategory: 'inputMode',
+        difficulty: 'common',
+        frequency: 65,
+        description: '将输入模式设置为仅游戏（鼠标通常锁定/隐藏，适合纯游戏操作）。',
+        descEn: 'Sets input mode to Game Only (mouse typically captured; good for gameplay).',
+        inputs: [
+            { name: 'Target', type: 'PlayerController', desc: '玩家控制器', descEn: 'PlayerController' },
+        ],
+        outputs: [],
+        tips: '打开菜单/UI 后记得切回 Game Only，避免鼠标仍然在 UI 模式。',
+        tipsEn: 'Switch back to Game Only after closing UI/menus.',
+        related: ['inp_set_input_mode_game_and_ui', 'inp_set_show_mouse_cursor'],
+    },
+    {
+        id: 'inp_set_input_mode_ui_only',
+        name: '设置输入模式(仅UI)',
+        enName: 'Set Input Mode UI Only',
+        type: 'function',
+        category: 'input',
+        subCategory: 'inputMode',
+        difficulty: 'common',
+        frequency: 55,
+        description: '将输入模式设置为仅 UI（适合暂停菜单、设置界面）。',
+        descEn: 'Sets input mode to UI Only (good for pause/settings menus).',
+        inputs: [
+            { name: 'Target', type: 'PlayerController', desc: '玩家控制器', descEn: 'PlayerController' },
+        ],
+        outputs: [],
+        tips: '通常会配合显示鼠标光标与暂停游戏使用。',
+        tipsEn: 'Often paired with showing mouse cursor and pausing game.',
+        related: ['inp_set_show_mouse_cursor', 'flow_branch'],
+    },
+    {
+        id: 'inp_set_input_mode_game_and_ui',
+        name: '设置输入模式(游戏+UI)',
+        enName: 'Set Input Mode Game and UI',
+        type: 'function',
+        category: 'input',
+        subCategory: 'inputMode',
+        difficulty: 'common',
+        frequency: 70,
+        description: '输入既能驱动游戏也能操作 UI（例如快捷菜单、背包等）。',
+        descEn: 'Allows both game input and UI interaction (e.g., inventory, radial menus).',
+        inputs: [
+            { name: 'Target', type: 'PlayerController', desc: '玩家控制器', descEn: 'PlayerController' },
+        ],
+        outputs: [],
+        tips: '若 UI 操作异常，检查是否正确设置了焦点 Widget/鼠标捕获策略。',
+        tipsEn: 'If UI interaction is odd, check widget focus/mouse capture settings.',
+        related: ['inp_set_input_mode_game_only', 'inp_set_show_mouse_cursor'],
+    },
+    {
+        id: 'inp_set_show_mouse_cursor',
+        name: '显示/隐藏鼠标光标',
+        enName: 'Show Mouse Cursor',
+        type: 'function',
+        category: 'input',
+        subCategory: 'keyboardMouse',
+        difficulty: 'common',
+        frequency: 65,
+        description: '设置 PlayerController 是否显示鼠标光标。',
+        descEn: 'Sets whether the PlayerController shows the mouse cursor.',
+        inputs: [
+            { name: 'Target', type: 'PlayerController', desc: '玩家控制器', descEn: 'PlayerController' },
+            { name: 'Show', type: 'Boolean', desc: '是否显示', descEn: 'Show?' },
+        ],
+        outputs: [],
+        tips: '打开 UI 时显示鼠标，回到游戏时隐藏鼠标是常见做法。',
+        tipsEn: 'Common pattern: show cursor in UI, hide cursor in gameplay.',
+        related: ['inp_set_input_mode_ui_only', 'inp_set_input_mode_game_only'],
+    },
+    {
+        id: 'inp_is_input_key_down',
+        name: '按键是否按下',
+        enName: 'Is Input Key Down',
+        type: 'pure',
+        category: 'input',
+        subCategory: 'keys',
+        difficulty: 'advanced',
+        frequency: 50,
+        description: '判断某个 Key 是否正在按下（通常在 PlayerController 上使用）。',
+        descEn: 'Checks whether a given key is currently held down (typically on PlayerController).',
+        inputs: [
+            { name: 'Target', type: 'PlayerController', desc: '玩家控制器', descEn: 'PlayerController' },
+            { name: 'Key', type: 'Key', desc: '要检测的按键', descEn: 'Key to check' },
+        ],
+        outputs: [
+            { name: 'Return Value', type: 'Boolean', desc: '是否按下', descEn: 'Is down' },
+        ],
+        tips: '更推荐使用输入事件（InputAction）做响应式逻辑；KeyDown 更适合临时调试或特殊需求。',
+        tipsEn: 'Prefer input events for reactive logic. KeyDown is handy for debug/special cases.',
+        related: ['inp_get_player_controller', 'flow_branch'],
+    },
+    {
+        id: 'inp_get_input_axis_value',
+        name: '获取输入轴值',
+        enName: 'Get Input Axis Value',
+        type: 'pure',
+        category: 'input',
+        subCategory: 'keys',
+        difficulty: 'advanced',
+        frequency: 40,
+        description: '读取输入轴的当前值（Axis Name 由项目设置决定）。',
+        descEn: 'Reads the current value of an input axis (Axis Name is project-defined).',
+        inputs: [
+            { name: 'Target', type: 'PlayerController/Pawn', desc: '控制器或 Pawn', descEn: 'PlayerController or Pawn' },
+            { name: 'Axis Name', type: 'Name', desc: '轴名称（项目设置）', descEn: 'Axis name (project setting)' },
+        ],
+        outputs: [
+            { name: 'Return Value', type: 'Float', desc: '轴值', descEn: 'Axis value' },
+        ],
+        tips: '如果你使用 Enhanced Input，通常更推荐 Enhanced Input Action 的回调，而不是旧 Axis 系统。',
+        tipsEn: 'If using Enhanced Input, prefer action callbacks over legacy axis polling.',
+        related: ['inp_add_controller_yaw_input', 'inp_add_controller_pitch_input'],
+    },
 ];
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        nodes: INPUT_NODES,
-        subCategories: INPUT_SUB_CATEGORIES
-    };
+    module.exports = { nodes: INPUT_NODES, subCategories: INPUT_SUB_CATEGORIES };
 } else {
-    window.MODULE_INPUT = {
-        nodes: INPUT_NODES,
-        subCategories: INPUT_SUB_CATEGORIES
-    };
+    window.MODULE_INPUT = { nodes: INPUT_NODES, subCategories: INPUT_SUB_CATEGORIES };
 }
 

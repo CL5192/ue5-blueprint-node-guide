@@ -26,10 +26,10 @@
     const modules = [
         window.MODULE_MOVEMENT,
         window.MODULE_INPUT,
-        // 未来添加更多模块：
-        // window.MODULE_MATH,
-        // window.MODULE_FLOW,
-        // ...
+        window.MODULE_MATH,
+        window.MODULE_FLOW,
+        window.MODULE_COLLISION,
+        window.MODULE_ANIMATION,
     ];
 
     modules.forEach(module => {
