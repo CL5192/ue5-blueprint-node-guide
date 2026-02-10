@@ -6,6 +6,8 @@
 ![UE Version](https://img.shields.io/badge/UE-5.3%2F5.4-green)
 ![License](https://img.shields.io/badge/license-MIT-orange)
 
+**支持的 UE 版本**：Unreal Engine 5.3 / 5.4
+
 ## ✨ 特性
 
 - 🎯 **结构化分类**：按功能模块组织节点（运动、输入、数学、流程控制等）
