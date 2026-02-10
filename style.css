@@ -110,6 +110,7 @@ body {
     font-size: 1.05rem;
     font-weight: 600;
     background: linear-gradient(135deg, #60a5fa, #a78bfa);
+    background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     white-space: nowrap;
@@ -222,6 +223,272 @@ body {
 }
 
 .btn-icon svg { width: 18px; height: 18px; }
+
+/* ============ 学习模式覆盖层 ============ */
+.learning-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(6px);
+    z-index: 9990;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.learning-shell {
+    width: min(1100px, 96vw);
+    height: min(720px, 88vh);
+    background: var(--bg-sidebar);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.learning-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 16px 12px;
+    border-bottom: 1px solid var(--border-color);
+    background: linear-gradient(180deg, rgba(96,165,250,0.08), rgba(0,0,0,0));
+}
+
+.learning-title h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+.learning-title p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.learning-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.learning-body {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    height: 100%;
+    overflow: hidden;
+}
+
+.learning-left {
+    border-right: 1px solid var(--border-color);
+    background: rgba(255,255,255,0.02);
+    padding: 14px 12px;
+    overflow-y: auto;
+}
+
+.learning-section-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 10px 6px 8px;
+}
+
+.learning-track-list,
+.learning-step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0 4px 8px;
+}
+
+.learning-track-item {
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 10px 10px;
+    cursor: pointer;
+    transition: var(--transition);
+    background: rgba(255,255,255,0.02);
+}
+.learning-track-item:hover {
+    border-color: var(--border-light);
+    background: rgba(96,165,250,0.06);
+}
+.learning-track-item.active {
+    border-color: var(--node-function);
+    background: rgba(96,165,250,0.12);
+}
+.learning-track-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.35;
+    margin-bottom: 4px;
+}
+.learning-track-desc {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.learning-step-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: var(--transition);
+}
+.learning-step-item:hover {
+    background: rgba(255,255,255,0.04);
+}
+.learning-step-item.active {
+    background: rgba(96,165,250,0.10);
+    border-color: rgba(96,165,250,0.22);
+}
+.learning-step-check {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1px solid var(--border-light);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    color: #fff;
+    background: transparent;
+    flex-shrink: 0;
+}
+.learning-step-check.done {
+    background: var(--node-pure);
+    border-color: rgba(0,0,0,0);
+}
+.learning-step-text {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.35;
+}
+
+.learning-main {
+    padding: 16px 16px 14px;
+    overflow-y: auto;
+}
+
+.learning-step-header {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 12px;
+}
+.learning-step-meta {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+.learning-step-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.learning-diagram {
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+.learning-diagram-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+.learning-diagram-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    background: rgba(255,255,255,0.03);
+    font-family: 'Inter', monospace;
+}
+.learning-diagram-pill.type-function { border-color: rgba(33,150,243,0.35); color: #60a5fa; }
+.learning-diagram-pill.type-event { border-color: rgba(244,67,54,0.35); color: #f87171; }
+.learning-diagram-pill.type-pure { border-color: rgba(76,175,80,0.35); color: #6ee7b7; }
+.learning-diagram-pill.type-macro { border-color: rgba(255,152,0,0.35); color: #fbbf24; }
+.learning-diagram-pill.type-variable { border-color: rgba(156,39,176,0.35); color: #c084fc; }
+.learning-diagram-pill.missing { opacity: 0.65; }
+.learning-diagram-arrow {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.learning-content {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--text-primary);
+}
+.learning-content p { margin: 8px 0; }
+.learning-content ul, .learning-content ol { margin: 8px 0 8px 18px; color: var(--text-secondary); }
+.learning-content code {
+    font-family: 'Inter', monospace;
+    font-size: 0.82rem;
+    padding: 1px 6px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.03);
+    color: var(--text-accent);
+}
+
+.learning-nodes-wrap {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+}
+.learning-node-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 4px 2px;
+}
+.learning-node-pill {
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(96,165,250,0.22);
+    background: rgba(96,165,250,0.08);
+    color: var(--text-accent);
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: 'Inter', monospace;
+    font-size: 0.78rem;
+}
+.learning-node-pill:hover {
+    background: rgba(96,165,250,0.16);
+    border-color: rgba(96,165,250,0.35);
+}
+.learning-node-pill.missing {
+    opacity: 0.6;
+    border-style: dashed;
+}
+.learning-hint {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    padding: 6px 6px 0;
+}
+
+.learning-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+}
+.learning-footer button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
 
 /* ============ 主布局 ============ */
 .main-layout {
@@ -714,6 +981,7 @@ body {
     color: var(--text-secondary);
     line-height: 1.5;
     display: -webkit-box;
+    line-clamp: 3;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;

@@ -553,6 +553,28 @@ const MATH_NODES = [
     tipsEn: 'For deterministic randomness, consider Random Stream nodes.',
     related: ['flow_delay', 'math_clamp_float'],
   },
+  {
+    id: 'math_random_int_in_range',
+    name: '随机整数(范围)',
+    enName: 'Random Integer in Range',
+    type: 'pure',
+    category: 'math',
+    subCategory: 'random',
+    difficulty: 'common',
+    frequency: 75,
+    description: '返回指定范围内的随机整数（包含 Min 与 Max）。常用于随机选择、随机掉落数量、随机索引等。',
+    descEn: 'Returns a random integer within a specified range (inclusive). Useful for random selection, drops, indices, etc.',
+    inputs: [
+      { name: 'Min', type: 'Int', desc: '最小值', descEn: 'Min' },
+      { name: 'Max', type: 'Int', desc: '最大值', descEn: 'Max' },
+    ],
+    outputs: [
+      { name: 'Return Value', type: 'Int', desc: '随机整数', descEn: 'Random int' },
+    ],
+    tips: '想随机挑数组元素：Random Integer in Range(0, Length-1) 作为索引。注意数组为空时要先判断。',
+    tipsEn: 'To pick a random array element: use Random Integer in Range(0, Length-1) as index. Check empty arrays first.',
+    related: ['flow_for_loop', 'flow_branch'],
+  },
 ];
 
 if (typeof module !== 'undefined' && module.exports) {

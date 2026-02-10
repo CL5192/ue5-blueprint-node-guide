@@ -106,6 +106,7 @@ const I18N_DATA = {
         langSwitched: '已切换为中文',
 
         // === 分类名称 ===
+        catCore: '常用基础',
         catMovement: '运动',
         catInput: '输入',
         catMath: '数学',
@@ -114,6 +115,7 @@ const I18N_DATA = {
         catAnimation: '动画',
 
         // === 分类描述 ===
+        catCoreDesc: 'BeginPlay、生成/销毁、引用获取、有效性判断、Cast、UI 基础等高频通用节点',
         catMovementDesc: '角色移动、旋转、跳跃等运动相关蓝图节点',
         catInputDesc: '键盘、鼠标、手柄等输入事件节点',
         catMathDesc: '向量运算、数学函数、插值等',
@@ -164,6 +166,15 @@ const I18N_DATA = {
         subAnimMontage: '蒙太奇',
         subAnimPlayback: '播放与模式',
 
+        // === Core 子分类 ===
+        subCoreLifecycle: '生命周期',
+        subCoreSpawning: '生成与销毁',
+        subCoreReferences: '引用获取',
+        subCoreValidation: '有效性与防错',
+        subCoreCasting: '类型转换(Cast)',
+        subCoreUI: 'UI/UMG 基础',
+        subCoreActorComponent: 'Actor/组件操作',
+
         // === 格式化信息 ===
         fmtType: '类型',
         fmtCategory: '分类',
@@ -173,6 +184,22 @@ const I18N_DATA = {
         fmtTips: '使用提示',
         fmtRelated: '常搭配',
         fmtSearchInUE: '在 UE5 蓝图编辑器中搜索',
+
+        // === 学习模式 ===
+        learningTitle: '学习模式：常规节点组合',
+        learningSubtitle: '用“组合”为单位理解节点关系：每一步都能一键定位到主界面',
+        learningTracks: '教程轨道',
+        learningSteps: '步骤',
+        learningNodesInStep: '本步节点',
+        learningNodeHint: '点击节点标签可跳转到主界面并打开详情',
+        learningPrev: '上一步',
+        learningNext: '下一步',
+        learningMarkStep: '标记本步已掌握',
+        learningOpened: '已打开学习模式',
+        learningClosed: '已关闭学习模式',
+        learningStepDone: '已标记完成',
+        learningStepUndone: '已取消标记',
+        learningMissingNode: '该节点暂未收录',
     },
 
     en: {
@@ -268,6 +295,7 @@ const I18N_DATA = {
         langSwitched: 'Switched to English',
 
         // === Category names ===
+        catCore: 'Core',
         catMovement: 'Movement',
         catInput: 'Input',
         catMath: 'Math',
@@ -276,6 +304,7 @@ const I18N_DATA = {
         catAnimation: 'Animation',
 
         // === Category descriptions ===
+        catCoreDesc: 'High-frequency universal nodes: BeginPlay, spawn/destroy, references, IsValid, casts, basic UI',
         catMovementDesc: 'Character movement, rotation, jumping and other motion-related nodes',
         catInputDesc: 'Keyboard, mouse, gamepad input event nodes',
         catMathDesc: 'Vector math, math functions, interpolation',
@@ -326,6 +355,15 @@ const I18N_DATA = {
         subAnimMontage: 'Montage',
         subAnimPlayback: 'Playback & Mode',
 
+        // === Core subcategories ===
+        subCoreLifecycle: 'Lifecycle',
+        subCoreSpawning: 'Spawn & Destroy',
+        subCoreReferences: 'References',
+        subCoreValidation: 'Validation',
+        subCoreCasting: 'Casting',
+        subCoreUI: 'UI/UMG Basics',
+        subCoreActorComponent: 'Actor/Component Actions',
+
         // === Format info ===
         fmtType: 'Type',
         fmtCategory: 'Category',
@@ -335,6 +373,22 @@ const I18N_DATA = {
         fmtTips: 'Usage Tips',
         fmtRelated: 'Related Nodes',
         fmtSearchInUE: 'Search in UE5 Blueprint Editor',
+
+        // === Learning Mode ===
+        learningTitle: 'Learning Mode: Common Node Combos',
+        learningSubtitle: 'Learn relationships by “combos”. Each step can jump to the main view.',
+        learningTracks: 'Tracks',
+        learningSteps: 'Steps',
+        learningNodesInStep: 'Nodes in this step',
+        learningNodeHint: 'Click a node tag to jump to the main view and open details',
+        learningPrev: 'Previous',
+        learningNext: 'Next',
+        learningMarkStep: 'Mark this step as learned',
+        learningOpened: 'Learning mode opened',
+        learningClosed: 'Learning mode closed',
+        learningStepDone: 'Marked as learned',
+        learningStepUndone: 'Unmarked',
+        learningMissingNode: 'This node is not available yet',
     }
 };
 

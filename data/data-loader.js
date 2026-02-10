@@ -24,6 +24,7 @@
 
     // 从已加载的模块中收集数据
     const modules = [
+        window.MODULE_CORE,
         window.MODULE_MOVEMENT,
         window.MODULE_INPUT,
         window.MODULE_MATH,

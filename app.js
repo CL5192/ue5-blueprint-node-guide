@@ -15,6 +15,10 @@ const state = {
     // 筛选状态
     activeDifficulties: new Set(['essential', 'common', 'advanced']),
     usageThreshold: 0,              // 使用频率最低阈值 (0=全部)
+    // 学习模式
+    learningOpen: false,
+    learningTrackId: null,
+    learningStepIndex: 0,
 };
 
 // ============ DOM 引用 ============
@@ -56,6 +60,21 @@ const els = {
     usageValue: $('#usageValue'),
     btnResetFilters: $('#btnResetFilters'),
     filterStats: $('#filterStats'),
+
+    // 学习模式
+    btnLearningMode: $('#btnLearningMode'),
+    learningOverlay: $('#learningOverlay'),
+    learningCloseBtn: $('#learningCloseBtn'),
+    learningTrackList: $('#learningTrackList'),
+    learningStepList: $('#learningStepList'),
+    learningStepMeta: $('#learningStepMeta'),
+    learningStepTitle: $('#learningStepTitle'),
+    learningDiagram: $('#learningDiagram'),
+    learningStepContent: $('#learningStepContent'),
+    learningNodesList: $('#learningNodesList'),
+    learningPrevStep: $('#learningPrevStep'),
+    learningNextStep: $('#learningNextStep'),
+    learningMarkStepBtn: $('#learningMarkStepBtn'),
 };
 
 // ============ 初始化 ============
@@ -66,6 +85,7 @@ function init() {
     updateFilterStats();
     // 初始语言设置
     updateAllI18nElements();
+    initLearningMode();
 }
 
 // ============ 渲染左侧分类导航 ============
@@ -457,7 +477,16 @@ function bindEvents() {
             els.searchInput.focus();
             els.searchInput.select();
         }
+        // Ctrl+L 打开学习模式
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') {
+            e.preventDefault();
+            openLearningMode();
+        }
         if (e.key === 'Escape') {
+            if (state.learningOpen) {
+                closeLearningMode();
+                return;
+            }
             els.searchInput.blur();
             if (state.searchQuery) {
                 state.searchQuery = '';
@@ -569,6 +598,274 @@ function bindEvents() {
     document.addEventListener('dragover', (e) => {
         if (state.isDragging) e.preventDefault();
     });
+}
+
+// ============ 学习模式 ============
+const LEARNING_STORAGE_KEY = 'ue5tool_learning_progress_v1';
+
+function initLearningMode() {
+    if (!els.btnLearningMode || !els.learningOverlay) return;
+
+    // 默认轨道：使用上次记录，否则第一条
+    const tracks = getLearningTracks();
+    const progress = loadLearningProgress();
+    state.learningTrackId = progress.lastTrackId || tracks[0]?.id || null;
+    state.learningStepIndex = Math.max(0, progress.lastStepIndex || 0);
+
+    renderLearningUI();
+
+    els.btnLearningMode.addEventListener('click', () => openLearningMode());
+    els.learningCloseBtn?.addEventListener('click', closeLearningMode);
+
+    // 点击遮罩空白处关闭（点击内容区域不关闭）
+    els.learningOverlay.addEventListener('click', (e) => {
+        if (e.target === els.learningOverlay) closeLearningMode();
+    });
+
+    els.learningPrevStep?.addEventListener('click', () => moveLearningStep(-1));
+    els.learningNextStep?.addEventListener('click', () => moveLearningStep(1));
+    els.learningMarkStepBtn?.addEventListener('click', toggleLearningStepDone);
+
+    // 轨道/步骤点击委托
+    els.learningTrackList?.addEventListener('click', (e) => {
+        const item = e.target.closest('.learning-track-item');
+        if (!item) return;
+        const trackId = item.dataset.trackId;
+        if (!trackId) return;
+        selectLearningTrack(trackId);
+    });
+
+    els.learningStepList?.addEventListener('click', (e) => {
+        const item = e.target.closest('.learning-step-item');
+        if (!item) return;
+        const idx = parseInt(item.dataset.stepIndex);
+        if (Number.isNaN(idx)) return;
+        selectLearningStep(idx);
+    });
+
+    // 节点 pill 点击：跳转回主界面并打开详情
+    els.learningNodesList?.addEventListener('click', (e) => {
+        const pill = e.target.closest('.learning-node-pill');
+        if (!pill) return;
+        const nodeId = pill.dataset.nodeId;
+        if (!nodeId) return;
+        const ok = jumpToNode(nodeId, { closeLearning: true });
+        if (!ok) showToast(i18n('learningMissingNode'), 'info');
+    });
+}
+
+function getLearningTracks() {
+    return Array.isArray(window.LEARNING_TRACKS) ? window.LEARNING_TRACKS : [];
+}
+
+function loadLearningProgress() {
+    try {
+        const raw = localStorage.getItem(LEARNING_STORAGE_KEY);
+        if (!raw) return { completed: {}, lastTrackId: null, lastStepIndex: 0 };
+        const parsed = JSON.parse(raw);
+        return {
+            completed: parsed.completed || {},
+            lastTrackId: parsed.lastTrackId || null,
+            lastStepIndex: parsed.lastStepIndex || 0,
+        };
+    } catch {
+        return { completed: {}, lastTrackId: null, lastStepIndex: 0 };
+    }
+}
+
+function saveLearningProgress(next) {
+    localStorage.setItem(LEARNING_STORAGE_KEY, JSON.stringify(next));
+}
+
+function openLearningMode(opts = { silent: false }) {
+    if (!els.learningOverlay) return;
+    state.learningOpen = true;
+    els.learningOverlay.classList.remove('hidden');
+    els.learningOverlay.setAttribute('aria-hidden', 'false');
+    renderLearningUI();
+    if (!opts.silent) showToast(i18n('learningOpened'), 'info');
+}
+
+function closeLearningMode(opts = { silent: false }) {
+    if (!els.learningOverlay) return;
+    state.learningOpen = false;
+    els.learningOverlay.classList.add('hidden');
+    els.learningOverlay.setAttribute('aria-hidden', 'true');
+    if (!opts.silent) showToast(i18n('learningClosed'), 'info');
+}
+
+function selectLearningTrack(trackId) {
+    const tracks = getLearningTracks();
+    const found = tracks.find(t => t.id === trackId);
+    if (!found) return;
+    state.learningTrackId = trackId;
+    state.learningStepIndex = 0;
+    persistLearningCursor();
+    renderLearningUI();
+}
+
+function selectLearningStep(stepIndex) {
+    const track = getCurrentLearningTrack();
+    if (!track) return;
+    const clamped = Math.max(0, Math.min(stepIndex, track.steps.length - 1));
+    state.learningStepIndex = clamped;
+    persistLearningCursor();
+    renderLearningUI();
+}
+
+function moveLearningStep(delta) {
+    const track = getCurrentLearningTrack();
+    if (!track) return;
+    selectLearningStep(state.learningStepIndex + delta);
+}
+
+function getCurrentLearningTrack() {
+    const tracks = getLearningTracks();
+    return tracks.find(t => t.id === state.learningTrackId) || tracks[0] || null;
+}
+
+function getCurrentLearningStep() {
+    const track = getCurrentLearningTrack();
+    if (!track) return null;
+    return track.steps[state.learningStepIndex] || null;
+}
+
+function persistLearningCursor() {
+    const progress = loadLearningProgress();
+    saveLearningProgress({
+        ...progress,
+        lastTrackId: state.learningTrackId,
+        lastStepIndex: state.learningStepIndex,
+    });
+}
+
+function isLearningStepDone(trackId, stepIndex) {
+    const progress = loadLearningProgress();
+    const arr = progress.completed?.[trackId] || [];
+    return Array.isArray(arr) && arr.includes(stepIndex);
+}
+
+function toggleLearningStepDone() {
+    const track = getCurrentLearningTrack();
+    if (!track) return;
+    const progress = loadLearningProgress();
+    const arr = Array.isArray(progress.completed?.[track.id]) ? progress.completed[track.id] : [];
+    const idx = state.learningStepIndex;
+    const exists = arr.includes(idx);
+    const nextArr = exists ? arr.filter(i => i !== idx) : [...arr, idx].sort((a, b) => a - b);
+    const next = {
+        ...progress,
+        completed: { ...(progress.completed || {}), [track.id]: nextArr },
+        lastTrackId: track.id,
+        lastStepIndex: idx,
+    };
+    saveLearningProgress(next);
+    showToast(exists ? i18n('learningStepUndone') : i18n('learningStepDone'), 'success');
+    renderLearningUI();
+}
+
+function renderLearningUI() {
+    const tracks = getLearningTracks();
+    const track = getCurrentLearningTrack();
+    const step = getCurrentLearningStep();
+
+    if (!els.learningTrackList || !els.learningStepList || !els.learningStepContent) return;
+
+    // Tracks
+    els.learningTrackList.innerHTML = tracks.map(t => {
+        const active = t.id === track?.id;
+        const title = getCurrentLang() === 'en' ? (t.titleEn || t.title) : t.title;
+        const desc = getCurrentLang() === 'en' ? (t.descEn || t.desc) : t.desc;
+        return `
+            <div class="learning-track-item ${active ? 'active' : ''}" data-track-id="${t.id}">
+                <div class="learning-track-title">${title}</div>
+                <div class="learning-track-desc">${desc}</div>
+            </div>
+        `;
+    }).join('');
+
+    if (!track || !step) {
+        els.learningStepList.innerHTML = '';
+        els.learningStepTitle.textContent = '';
+        els.learningStepMeta.textContent = '';
+        els.learningDiagram.innerHTML = '';
+        els.learningStepContent.innerHTML = `<p style="color:var(--text-muted)">${i18n('notAvailableYet')}</p>`;
+        els.learningNodesList.innerHTML = '';
+        return;
+    }
+
+    // Steps list
+    els.learningStepList.innerHTML = track.steps.map((s, idx) => {
+        const active = idx === state.learningStepIndex;
+        const done = isLearningStepDone(track.id, idx);
+        const title = getCurrentLang() === 'en' ? (s.titleEn || s.title) : s.title;
+        return `
+            <div class="learning-step-item ${active ? 'active' : ''}" data-step-index="${idx}">
+                <span class="learning-step-check ${done ? 'done' : ''}">${done ? '✓' : ''}</span>
+                <span class="learning-step-text">${idx + 1}. ${title}</span>
+            </div>
+        `;
+    }).join('');
+
+    // Step meta/title/body
+    const stepTitle = getCurrentLang() === 'en' ? (step.titleEn || step.title) : step.title;
+    els.learningStepTitle.textContent = stepTitle;
+    els.learningStepMeta.textContent = `${track.steps.length ? (state.learningStepIndex + 1) : 0} / ${track.steps.length}`;
+
+    const body = getCurrentLang() === 'en' ? (step.bodyEn || step.bodyZh || '') : (step.bodyZh || '');
+    els.learningStepContent.innerHTML = body;
+
+    // Diagram
+    els.learningDiagram.innerHTML = renderLearningDiagram(step.diagram || step.nodeIds || []);
+
+    // Node pills
+    els.learningNodesList.innerHTML = (step.nodeIds || []).map(id => {
+        const node = BLUEPRINT_NODES.find(n => n.id === id);
+        const label = node ? node.enName : id;
+        const missing = !node;
+        return `<span class="learning-node-pill ${missing ? 'missing' : ''}" data-node-id="${id}" title="${missing ? i18n('learningMissingNode') : i18n('dragHint')}">${label}</span>`;
+    }).join('');
+
+    // Prev/Next enable
+    if (els.learningPrevStep) els.learningPrevStep.disabled = state.learningStepIndex <= 0;
+    if (els.learningNextStep) els.learningNextStep.disabled = state.learningStepIndex >= track.steps.length - 1;
+}
+
+function renderLearningDiagram(nodeIds) {
+    const parts = (nodeIds || []).map((id, idx) => {
+        const node = BLUEPRINT_NODES.find(n => n.id === id);
+        const label = node ? node.enName : id;
+        const klass = node ? `type-${node.type}` : 'missing';
+        const pill = `<span class="learning-diagram-pill ${klass}" data-node-id="${id}">${label}</span>`;
+        const arrow = idx < nodeIds.length - 1 ? `<span class="learning-diagram-arrow">→</span>` : '';
+        return pill + arrow;
+    }).join('');
+    return `<div class="learning-diagram-row">${parts}</div>`;
+}
+
+/**
+ * 跳转到某个节点：切换分类、渲染、打开详情、滚动定位
+ */
+function jumpToNode(nodeId, opts = { closeLearning: false }) {
+    const node = BLUEPRINT_NODES.find(n => n.id === nodeId);
+    if (!node) return false;
+
+    // 退出学习模式（可选）
+    if (opts.closeLearning) closeLearningMode({ silent: true });
+
+    // 清空搜索，切换到节点所在分类
+    state.searchQuery = '';
+    els.searchInput.value = '';
+    state.currentCategory = node.category;
+    state.currentSubCategory = null;
+    renderCategoryNav();
+    renderContent();
+
+    // 打开详情并滚动到卡片
+    renderDetail(node.id);
+    const cardEl = document.querySelector(`.node-card[data-node-id="${node.id}"]`);
+    if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return true;
 }
 
 // ============ 关闭详情面板 ============

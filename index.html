@@ -27,6 +27,12 @@
             <kbd>Ctrl+K</kbd>
         </div>
         <div class="top-actions">
+            <button class="btn-icon" id="btnLearningMode" title="学习模式 / Learning Mode">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+            </button>
             <button class="btn-lang" id="btnLangToggle" title="切换语言 / Switch Language">
                 <span data-i18n="langToggle">🌍 English</span>
             </button>
@@ -178,16 +184,65 @@
     <!-- Toast 提示 -->
     <div class="toast-container" id="toastContainer"></div>
 
+    <!-- 学习模式覆盖层 -->
+    <div class="learning-overlay hidden" id="learningOverlay" aria-hidden="true">
+        <div class="learning-shell" role="dialog" aria-modal="true">
+            <div class="learning-header">
+                <div class="learning-title">
+                    <h2 data-i18n="learningTitle">学习模式：常规节点组合</h2>
+                    <p data-i18n="learningSubtitle">用“组合”为单位理解节点关系：每一步都能一键定位到主界面</p>
+                </div>
+                <div class="learning-actions">
+                    <button class="btn-reset-filters" id="learningMarkStepBtn" data-i18n="learningMarkStep">标记本步已掌握</button>
+                    <button class="btn-close-detail" id="learningCloseBtn" title="Close">✕</button>
+                </div>
+            </div>
+
+            <div class="learning-body">
+                <aside class="learning-left">
+                    <div class="learning-section-title" data-i18n="learningTracks">教程轨道</div>
+                    <div class="learning-track-list" id="learningTrackList"></div>
+
+                    <div class="learning-section-title" data-i18n="learningSteps">步骤</div>
+                    <div class="learning-step-list" id="learningStepList"></div>
+                </aside>
+
+                <main class="learning-main">
+                    <div class="learning-step-header">
+                        <div class="learning-step-meta" id="learningStepMeta"></div>
+                        <h3 class="learning-step-title" id="learningStepTitle"></h3>
+                        <div class="learning-diagram" id="learningDiagram"></div>
+                    </div>
+
+                    <div class="learning-content" id="learningStepContent"></div>
+
+                    <div class="learning-nodes-wrap">
+                        <div class="learning-section-title" data-i18n="learningNodesInStep">本步节点</div>
+                        <div class="learning-node-pills" id="learningNodesList"></div>
+                        <div class="learning-hint" data-i18n="learningNodeHint">点击节点标签可跳转到主界面并打开详情</div>
+                    </div>
+
+                    <div class="learning-footer">
+                        <button class="btn-copy-full" id="learningPrevStep" data-i18n="learningPrev">上一步</button>
+                        <button class="btn-copy-name" id="learningNextStep" data-i18n="learningNext">下一步</button>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
     <script src="i18n.js"></script>
 
     <!-- 模块化数据加载 -->
     <script src="data/categories.js"></script>
+    <script src="data/core.js"></script>
     <script src="data/movement.js"></script>
     <script src="data/input.js"></script>
     <script src="data/math.js"></script>
     <script src="data/flow.js"></script>
     <script src="data/collision.js"></script>
     <script src="data/animation.js"></script>
+    <script src="data/learning.js"></script>
     <script src="data/data-loader.js"></script>
 
     <script src="app.js"></script>

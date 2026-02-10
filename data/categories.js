@@ -7,6 +7,17 @@
 
 const NODE_CATEGORIES = [
     {
+        id: 'core',
+        name: '常用基础',
+        enName: 'Core',
+        icon: '🧩',
+        description: 'BeginPlay、生成/销毁、引用获取、有效性判断、Cast、UI 基础等高频通用节点',
+        descEn: 'High-frequency universal nodes: BeginPlay, spawn/destroy, references, IsValid, casts, basic UI nodes',
+        i18nKey: 'catCore',
+        i18nDescKey: 'catCoreDesc',
+        subCategories: ['lifecycle', 'spawning', 'references', 'validation', 'casting', 'ui', 'actorComponent']
+    },
+    {
         id: 'movement',
         name: '运动',
         enName: 'Movement',
