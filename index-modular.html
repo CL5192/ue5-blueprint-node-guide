@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UE5 蓝图节点学习工具 | Blueprint Node Learning Tool</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 页面结构与 index.html 相同 -->
+    <!-- ... 省略，与 index.html 完全一致 ... -->
+    
+    <!-- ============================================ -->
+    <!-- 模块化加载方式（示例） -->
+    <!-- ============================================ -->
+    
+    <!-- 1. 基础库 -->
+    <script src="i18n.js"></script>
+    
+    <!-- 2. 分类定义（必须先加载） -->
+    <script src="data/categories.js"></script>
+    
+    <!-- 3. 各模块数据（按需加载） -->
+    <script src="data/movement.js"></script>
+    <script src="data/input.js"></script>
+    <!-- 未来添加更多模块时，取消注释即可： -->
+    <!-- <script src="data/math.js"></script> -->
+    <!-- <script src="data/flow.js"></script> -->
+    <!-- <script src="data/collision.js"></script> -->
+    <!-- <script src="data/animation.js"></script> -->
+    
+    <!-- 4. 数据加载器（最后加载，合并所有数据） -->
+    <script src="data/data-loader.js"></script>
+    
+    <!-- 5. 主逻辑 -->
+    <script src="app.js"></script>
+    
+    <!-- ============================================ -->
+    <!-- 注意：此文件仅作为示例，实际使用时需要： -->
+    <!-- 1. 将完整的页面 HTML 从 index.html 复制过来 -->
+    <!-- 2. 将 nodes-data.js 中的运动节点迁移到 data/movement.js -->
+    <!-- 3. 更新此文件的 script 标签部分 -->
+    <!-- ============================================ -->
+</body>
+</html>
+

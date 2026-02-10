@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UE5 蓝图节点学习工具</title>
+    <title>UE5 蓝图节点学习工具 | Blueprint Node Learning Tool</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
@@ -16,33 +16,71 @@
                 <line x1="12" y1="22" x2="12" y2="15.5"/>
                 <polyline points="22 8.5 12 15.5 2 8.5"/>
             </svg>
-            <h1>UE5 蓝图节点学习工具</h1>
+            <h1 data-i18n="pageTitle">UE5 蓝图节点学习工具</h1>
+            <span class="version-badge">v1.0 · UE 5.3/5.4</span>
         </div>
         <div class="search-bar">
             <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
             </svg>
-            <input type="text" id="searchInput" placeholder="搜索节点名称、功能描述...">
+            <input type="text" id="searchInput" data-i18n="searchPlaceholder" placeholder="搜索节点名称、功能描述...">
             <kbd>Ctrl+K</kbd>
         </div>
         <div class="top-actions">
-            <button class="btn-icon" id="toggleTheme" title="切换主题">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
-                </svg>
+            <button class="btn-lang" id="btnLangToggle" title="切换语言 / Switch Language">
+                <span data-i18n="langToggle">🌍 English</span>
             </button>
         </div>
     </header>
 
     <div class="main-layout">
-        <!-- 左侧分类导航 -->
+        <!-- 左侧分类导航 + 筛选 -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
-                <h3>节点分类</h3>
+                <h3 data-i18n="sidebarTitle">节点分类</h3>
             </div>
             <nav class="category-nav" id="categoryNav">
                 <!-- 由 JS 动态生成 -->
             </nav>
+
+            <!-- 筛选控件 -->
+            <div class="sidebar-filters">
+                <div class="filter-section">
+                    <h3 data-i18n="difficultyFilter">难度筛选</h3>
+                    <div class="difficulty-checkboxes">
+                        <label class="diff-label">
+                            <input type="checkbox" value="essential" checked class="diff-checkbox">
+                            <span class="diff-badge essential">⭐</span>
+                            <span data-i18n="essential">必学</span>
+                        </label>
+                        <label class="diff-label">
+                            <input type="checkbox" value="common" checked class="diff-checkbox">
+                            <span class="diff-badge common">📘</span>
+                            <span data-i18n="common">常用</span>
+                        </label>
+                        <label class="diff-label">
+                            <input type="checkbox" value="advanced" checked class="diff-checkbox">
+                            <span class="diff-badge advanced">🔧</span>
+                            <span data-i18n="advanced">进阶</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <h3 data-i18n="usageFilter">使用频率</h3>
+                    <div class="usage-slider-wrap">
+                        <input type="range" min="0" max="100" value="0" id="usageSlider" class="usage-slider">
+                        <span class="usage-value" id="usageValue" data-i18n="usageAll">全部</span>
+                    </div>
+                </div>
+
+                <button class="btn-reset-filters" id="btnResetFilters" data-i18n="resetFilters">重置筛选</button>
+
+                <!-- 当前筛选统计 -->
+                <div class="filter-stats" id="filterStats">
+                    <!-- 由 JS 更新 -->
+                </div>
+            </div>
         </aside>
 
         <!-- 中间主内容区 - 节点网格 -->
@@ -51,10 +89,10 @@
                 <h2 id="currentCategory">运动 (Movement)</h2>
                 <p id="currentCategoryDesc">角色移动、旋转、跳跃等运动相关蓝图节点</p>
                 <div class="view-toggle">
-                    <button class="btn-view active" data-view="grid" title="网格视图">
+                    <button class="btn-view active" data-view="grid" title="Grid View">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
                     </button>
-                    <button class="btn-view" data-view="list" title="列表视图">
+                    <button class="btn-view" data-view="list" title="List View">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
                     </button>
                 </div>
@@ -77,44 +115,55 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48">
                     <path d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/>
                 </svg>
-                <p>点击任意节点查看详情</p>
-                <span>或拖拽节点到 UE5 蓝图编辑器</span>
+                <p data-i18n="detailPlaceholderTitle">点击任意节点查看详情</p>
+                <span data-i18n="detailPlaceholderSub">或拖拽节点到 UE5 蓝图编辑器</span>
             </div>
             <div class="detail-content hidden" id="detailContent">
                 <button class="btn-close-detail" id="closeDetail">✕</button>
                 <div class="detail-header">
                     <span class="detail-badge" id="detailBadge">函数</span>
+                    <span class="detail-diff-badge" id="detailDiffBadge"></span>
                     <h3 id="detailName">节点名称</h3>
                     <p class="detail-en-name" id="detailEnName">English Name</p>
                 </div>
+                <!-- 难度 & 频率 -->
+                <div class="detail-section detail-meta">
+                    <div class="detail-freq-bar">
+                        <span class="detail-freq-label" data-i18n="frequencyLabel">使用频率</span>
+                        <div class="freq-bar-track">
+                            <div class="freq-bar-fill" id="detailFreqFill"></div>
+                        </div>
+                        <span class="freq-percent" id="detailFreqPercent">0%</span>
+                    </div>
+                </div>
                 <div class="detail-section">
-                    <h4>📝 功能描述</h4>
+                    <h4 data-i18n="sectionDesc">📝 功能描述</h4>
                     <p id="detailDesc">描述内容</p>
                 </div>
                 <div class="detail-section">
-                    <h4>📥 输入引脚</h4>
+                    <h4 data-i18n="sectionInputs">📥 输入引脚</h4>
                     <div class="pin-list" id="detailInputs"></div>
                 </div>
                 <div class="detail-section">
-                    <h4>📤 输出引脚</h4>
+                    <h4 data-i18n="sectionOutputs">📤 输出引脚</h4>
                     <div class="pin-list" id="detailOutputs"></div>
                 </div>
                 <div class="detail-section">
-                    <h4>💡 使用提示</h4>
+                    <h4 data-i18n="sectionTips">💡 使用提示</h4>
                     <p id="detailTips">提示内容</p>
                 </div>
                 <div class="detail-section">
-                    <h4>🔗 常搭配节点</h4>
+                    <h4 data-i18n="sectionRelated">🔗 常搭配节点</h4>
                     <div class="related-nodes" id="detailRelated"></div>
                 </div>
                 <div class="detail-actions">
                     <button class="btn-copy-name" id="btnCopyName">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                        复制节点名（可粘贴到蓝图搜索）
+                        <span data-i18n="btnCopyName">复制节点名（可粘贴到蓝图搜索）</span>
                     </button>
                     <button class="btn-copy-full" id="btnCopyFull">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
-                        复制完整信息
+                        <span data-i18n="btnCopyFull">复制完整信息</span>
                     </button>
                 </div>
             </div>
@@ -129,8 +178,8 @@
     <!-- Toast 提示 -->
     <div class="toast-container" id="toastContainer"></div>
 
+    <script src="i18n.js"></script>
     <script src="nodes-data.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
-

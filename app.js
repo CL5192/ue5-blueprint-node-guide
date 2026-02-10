@@ -1,6 +1,7 @@
 /**
  * UE5 蓝图节点学习工具 - 主逻辑
  * 功能: 分类导航、子分类筛选、节点卡片展示、详情面板、拖拽 & 复制、搜索
+ *       + 难度筛选、使用频率筛选、中英文切换
  */
 
 // ============ 全局状态 ============
@@ -10,7 +11,10 @@ const state = {
     currentView: 'grid',            // 视图模式: grid | list
     selectedNode: null,             // 当前选中查看详情的节点 ID
     searchQuery: '',                // 搜索关键词
-    isDragging: false               // 是否正在拖拽
+    isDragging: false,              // 是否正在拖拽
+    // 筛选状态
+    activeDifficulties: new Set(['essential', 'common', 'advanced']),
+    usageThreshold: 0,              // 使用频率最低阈值 (0=全部)
 };
 
 // ============ DOM 引用 ============
@@ -30,6 +34,7 @@ const els = {
     detailContent: $('#detailContent'),
     closeDetail: $('#closeDetail'),
     detailBadge: $('#detailBadge'),
+    detailDiffBadge: $('#detailDiffBadge'),
     detailName: $('#detailName'),
     detailEnName: $('#detailEnName'),
     detailDesc: $('#detailDesc'),
@@ -37,12 +42,20 @@ const els = {
     detailOutputs: $('#detailOutputs'),
     detailTips: $('#detailTips'),
     detailRelated: $('#detailRelated'),
+    detailFreqFill: $('#detailFreqFill'),
+    detailFreqPercent: $('#detailFreqPercent'),
     btnCopyName: $('#btnCopyName'),
     btnCopyFull: $('#btnCopyFull'),
     searchInput: $('#searchInput'),
     dragGhost: $('#dragGhost'),
     dragGhostText: $('#dragGhostText'),
-    toastContainer: $('#toastContainer')
+    toastContainer: $('#toastContainer'),
+    // 筛选相关
+    btnLangToggle: $('#btnLangToggle'),
+    usageSlider: $('#usageSlider'),
+    usageValue: $('#usageValue'),
+    btnResetFilters: $('#btnResetFilters'),
+    filterStats: $('#filterStats'),
 };
 
 // ============ 初始化 ============
@@ -50,6 +63,9 @@ function init() {
     renderCategoryNav();
     renderContent();
     bindEvents();
+    updateFilterStats();
+    // 初始语言设置
+    updateAllI18nElements();
 }
 
 // ============ 渲染左侧分类导航 ============
@@ -59,19 +75,24 @@ function renderCategoryNav() {
         counts[n.category] = (counts[n.category] || 0) + 1;
     });
 
+    const lang = getCurrentLang();
+
     els.categoryNav.innerHTML = NODE_CATEGORIES.map(cat => {
         const isActive = cat.id === state.currentCategory;
         const isComing = cat.comingSoon;
         const count = counts[cat.id] || 0;
+        const display = getCatDisplay(cat);
+        const comingSoonText = i18n('comingSoon');
+
         return `
             <div class="category-item ${isActive ? 'active' : ''} ${isComing ? 'coming-soon' : ''}"
                  data-category="${cat.id}">
                 <span class="cat-icon">${cat.icon}</span>
                 <div class="cat-info">
-                    <div class="cat-name">${cat.name}</div>
-                    <div class="cat-en">${cat.enName}</div>
+                    <div class="cat-name">${display.name}</div>
+                    ${lang === 'zh' ? `<div class="cat-en">${cat.enName}</div>` : ''}
                 </div>
-                <span class="cat-count">${isComing ? '即将推出' : count}</span>
+                <span class="cat-count">${isComing ? comingSoonText : count}</span>
             </div>
         `;
     }).join('');
@@ -82,27 +103,49 @@ function renderContent() {
     const cat = NODE_CATEGORIES.find(c => c.id === state.currentCategory);
     if (!cat) return;
 
+    const display = getCatDisplay(cat);
+    const lang = getCurrentLang();
+
     // 更新标题
-    els.currentCategory.textContent = `${cat.name} (${cat.enName})`;
-    els.currentCategoryDesc.textContent = cat.description;
+    if (lang === 'zh') {
+        els.currentCategory.textContent = `${cat.name} (${cat.enName})`;
+    } else {
+        els.currentCategory.textContent = cat.enName;
+    }
+    els.currentCategoryDesc.textContent = display.desc;
 
     // 渲染子分类标签
     renderSubTags(cat);
 
-    // 渲染类型图例
+    // 渲染节点
     renderNodes();
 }
 
 // ============ 渲染子分类标签 ============
 function renderSubTags(cat) {
-    const allTag = `<button class="sub-tag ${!state.currentSubCategory ? 'active' : ''}" data-sub="__all__">全部</button>`;
+    const allText = i18n('allSubCategories');
+    const allTag = `<button class="sub-tag ${!state.currentSubCategory ? 'active' : ''}" data-sub="__all__">${allText}</button>`;
     const tags = cat.subCategories.map(sub => {
         const isActive = state.currentSubCategory === sub;
-        const count = BLUEPRINT_NODES.filter(n => n.category === cat.id && n.subCategory === sub).length;
-        return `<button class="sub-tag ${isActive ? 'active' : ''}" data-sub="${sub}">${sub} (${count})</button>`;
+        const count = getFilteredNodesForSubCategory(cat.id, sub).length;
+        const displayName = getSubCatDisplay(sub);
+        return `<button class="sub-tag ${isActive ? 'active' : ''}" data-sub="${sub}">${displayName} (${count})</button>`;
     }).join('');
 
     els.subTags.innerHTML = allTag + tags;
+}
+
+/**
+ * 获取某子分类下符合当前筛选条件的节点数
+ */
+function getFilteredNodesForSubCategory(catId, subCat) {
+    return BLUEPRINT_NODES.filter(n => {
+        if (n.category !== catId) return false;
+        if (n.subCategory !== subCat) return false;
+        if (!state.activeDifficulties.has(n.difficulty)) return false;
+        if (n.frequency < state.usageThreshold) return false;
+        return true;
+    });
 }
 
 // ============ 渲染节点卡片 ============
@@ -114,18 +157,34 @@ function renderNodes() {
         nodes = nodes.filter(n => n.subCategory === state.currentSubCategory);
     }
 
+    // 难度筛选
+    nodes = nodes.filter(n => state.activeDifficulties.has(n.difficulty));
+
+    // 频率筛选
+    nodes = nodes.filter(n => n.frequency >= state.usageThreshold);
+
     // 搜索筛选
     if (state.searchQuery) {
         const q = state.searchQuery.toLowerCase();
-        nodes = BLUEPRINT_NODES.filter(n =>
-            n.name.toLowerCase().includes(q) ||
-            n.enName.toLowerCase().includes(q) ||
-            n.description.toLowerCase().includes(q) ||
-            n.subCategory.toLowerCase().includes(q)
-        );
+        nodes = BLUEPRINT_NODES.filter(n => {
+            // 也要应用难度/频率筛选
+            if (!state.activeDifficulties.has(n.difficulty)) return false;
+            if (n.frequency < state.usageThreshold) return false;
+            // 搜索子分类时，同时搜索 ID 和显示名称
+            const subCatDisplay = getSubCatDisplay(n.subCategory).toLowerCase();
+            return (
+                n.name.toLowerCase().includes(q) ||
+                n.enName.toLowerCase().includes(q) ||
+                n.description.toLowerCase().includes(q) ||
+                (n.descEn && n.descEn.toLowerCase().includes(q)) ||
+                n.subCategory.toLowerCase().includes(q) ||
+                subCatDisplay.includes(q)
+            );
+        });
         // 搜索时显示所有分类的结果
-        els.currentCategory.textContent = `搜索: "${state.searchQuery}"`;
-        els.currentCategoryDesc.textContent = `找到 ${nodes.length} 个匹配节点`;
+        const searchLabel = i18n('searchResult');
+        els.currentCategory.textContent = `${searchLabel}: "${state.searchQuery}"`;
+        els.currentCategoryDesc.textContent = i18n('foundNodes', { count: nodes.length });
         els.subTags.innerHTML = '';
     }
 
@@ -136,10 +195,11 @@ function renderNodes() {
                     <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
                     <line x1="8" y1="11" x2="14" y2="11"/>
                 </svg>
-                <p>没有找到匹配的节点</p>
-                <span>试试其他关键词或分类</span>
+                <p>${i18n('noResults')}</p>
+                <span>${i18n('noResultsHint')}</span>
             </div>
         `;
+        updateFilterStats();
         return;
     }
 
@@ -155,18 +215,19 @@ function renderNodes() {
 
     // 类型图例
     html += `<div class="type-legend">
-        <div class="legend-item"><div class="legend-dot" style="background:var(--node-function)"></div>函数 (Function)</div>
-        <div class="legend-item"><div class="legend-dot" style="background:var(--node-event)"></div>事件 (Event)</div>
-        <div class="legend-item"><div class="legend-dot" style="background:var(--node-pure)"></div>纯函数 (Pure)</div>
-        <div class="legend-item"><div class="legend-dot" style="background:var(--node-macro)"></div>宏/时间轴 (Macro)</div>
-        <div class="legend-item"><div class="legend-dot" style="background:var(--node-variable)"></div>异步 (Latent)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--node-function)"></div>${i18n('legendFunction')}</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--node-event)"></div>${i18n('legendEvent')}</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--node-pure)"></div>${i18n('legendPure')}</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--node-macro)"></div>${i18n('legendMacro')}</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--node-variable)"></div>${i18n('legendLatent')}</div>
     </div>`;
 
     const showGroupHeaders = !state.currentSubCategory && !state.searchQuery;
 
     for (const [group, groupNodes] of Object.entries(grouped)) {
         if (showGroupHeaders) {
-            html += `<div class="sub-group-title"><span class="group-dot"></span>${group}</div>`;
+            const groupDisplay = getSubCatDisplay(group);
+            html += `<div class="sub-group-title"><span class="group-dot"></span>${groupDisplay}</div>`;
         }
         groupNodes.forEach(node => {
             html += renderNodeCard(node);
@@ -175,6 +236,8 @@ function renderNodes() {
 
     els.nodeGrid.innerHTML = html;
     els.nodeGrid.className = `node-grid ${state.currentView === 'list' ? 'list-view' : ''}`;
+
+    updateFilterStats();
 }
 
 // ============ 渲染单个节点卡片 ============
@@ -185,29 +248,48 @@ function renderNodeCard(node) {
     const inputCount = node.inputs.length;
     const outputCount = node.outputs.length;
     const isActive = state.selectedNode === node.id;
+    const lang = getCurrentLang();
+    const displayName = getNodeDisplayName(node);
+
+    // 难度徽章
+    const diffLabel = getDifficultyLabel(node.difficulty);
+
+    // 频率条颜色
+    const freqClass = node.frequency >= 80 ? 'freq-high' : node.frequency >= 50 ? 'freq-mid' : 'freq-low';
+
+    // 引脚文本
+    const inputText = i18n('inputPins');
+    const outputText = i18n('outputPins');
+    const noPinsText = i18n('noPins');
 
     return `
         <div class="node-card ${isActive ? 'active' : ''}"
              data-node-id="${node.id}"
              draggable="true"
              style="--card-accent: ${accentColor}"
-             title="拖拽到 UE5 蓝图编辑器，或点击查看详情">
+             title="${i18n('dragHint')}">
             <div class="card-header">
-                <span class="card-type ${typeClass}">${typeLabel}</span>
-                <button class="card-copy-btn" data-copy="${node.enName}" title="复制节点名">
+                <div>
+                    <span class="card-type ${typeClass}">${typeLabel}</span>
+                    <span class="card-diff-badge ${node.difficulty}">${diffLabel}</span>
+                </div>
+                <button class="card-copy-btn" data-copy="${node.enName}" title="${i18n('copyNodeName')}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="9" y="9" width="13" height="13" rx="2"/>
                         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                     </svg>
                 </button>
             </div>
-            <div class="card-name">${node.name}</div>
-            <div class="card-en-name">${node.enName}</div>
-            <div class="card-desc">${node.description}</div>
+            <div class="card-name">${displayName.primary}</div>
+            ${displayName.secondary ? `<div class="card-en-name">${displayName.secondary}</div>` : `<div class="card-en-name" style="margin-bottom:8px"></div>`}
+            <div class="card-desc">${getNodeDesc(node)}</div>
+            <div class="card-freq-bar">
+                <div class="card-freq-fill ${freqClass}" style="width:${node.frequency}%"></div>
+            </div>
             <div class="card-pins">
-                ${inputCount > 0 ? `<span class="pin-summary"><span class="pin-dot input"></span>${inputCount} 输入</span>` : ''}
-                ${outputCount > 0 ? `<span class="pin-summary"><span class="pin-dot output"></span>${outputCount} 输出</span>` : ''}
-                ${inputCount === 0 && outputCount === 0 ? '<span class="pin-summary" style="color:var(--text-muted)">无引脚</span>' : ''}
+                ${inputCount > 0 ? `<span class="pin-summary"><span class="pin-dot input"></span>${inputCount} ${inputText}</span>` : ''}
+                ${outputCount > 0 ? `<span class="pin-summary"><span class="pin-dot output"></span>${outputCount} ${outputText}</span>` : ''}
+                ${inputCount === 0 && outputCount === 0 ? `<span class="pin-summary" style="color:var(--text-muted)">${noPinsText}</span>` : ''}
             </div>
         </div>
     `;
@@ -229,25 +311,40 @@ function renderDetail(nodeId) {
     els.detailBadge.className = `detail-badge card-type ${typeClass}`;
     els.detailBadge.textContent = typeLabel;
 
-    els.detailName.textContent = node.name;
-    els.detailEnName.textContent = node.enName;
-    els.detailDesc.textContent = node.description;
-    els.detailTips.textContent = node.tips;
+    // 难度标记
+    const diffLabel = getDifficultyLabel(node.difficulty);
+    els.detailDiffBadge.className = `detail-diff-badge ${node.difficulty}`;
+    els.detailDiffBadge.textContent = diffLabel;
+
+    // 名称
+    const displayName = getNodeDisplayName(node);
+    els.detailName.textContent = displayName.primary;
+    els.detailEnName.textContent = displayName.secondary || node.enName;
+
+    // 描述 & 提示
+    els.detailDesc.textContent = getNodeDesc(node);
+    els.detailTips.textContent = getNodeTips(node);
+
+    // 频率条
+    els.detailFreqFill.style.width = node.frequency + '%';
+    els.detailFreqPercent.textContent = node.frequency + '%';
 
     // 输入引脚
     els.detailInputs.innerHTML = node.inputs.length > 0
         ? node.inputs.map(pin => renderPinItem(pin, 'input')).join('')
-        : '<p style="color:var(--text-muted); font-size:0.82rem;">无输入引脚（事件节点自动触发）</p>';
+        : `<p style="color:var(--text-muted); font-size:0.82rem;">${i18n('noInputPins')}</p>`;
 
     // 输出引脚
     els.detailOutputs.innerHTML = node.outputs.length > 0
         ? node.outputs.map(pin => renderPinItem(pin, 'output')).join('')
-        : '<p style="color:var(--text-muted); font-size:0.82rem;">无输出引脚（纯执行节点）</p>';
+        : `<p style="color:var(--text-muted); font-size:0.82rem;">${i18n('noOutputPins')}</p>`;
 
-    // 关联节点
-    els.detailRelated.innerHTML = node.related.map(r =>
-        `<span class="related-tag" data-search="${r}">${r}</span>`
-    ).join('');
+    // 关联节点 (related 现在是节点 ID 数组)
+    els.detailRelated.innerHTML = node.related.map(relatedId => {
+        const relatedNode = BLUEPRINT_NODES.find(n => n.id === relatedId);
+        if (!relatedNode) return '';
+        return `<span class="related-tag" data-node-id="${relatedId}">${relatedNode.enName}</span>`;
+    }).filter(html => html).join('');
 
     // 更新卡片高亮
     $$('.node-card').forEach(card => {
@@ -257,26 +354,27 @@ function renderDetail(nodeId) {
     // 绑定复制按钮
     els.btnCopyName.onclick = () => {
         copyToClipboard(node.enName);
-        showToast(`已复制: ${node.enName}`, 'success');
+        showToast(`${i18n('copied')}: ${node.enName}`, 'success');
     };
 
     els.btnCopyFull.onclick = () => {
         const info = formatFullInfo(node);
         copyToClipboard(info);
-        showToast('已复制完整信息', 'success');
+        showToast(i18n('copiedFull'), 'success');
     };
 }
 
 // ============ 渲染引脚条目 ============
 function renderPinItem(pin, direction) {
     const color = getPinColor(pin.type);
+    const desc = getPinDesc(pin);
     return `
         <div class="pin-item">
             <div class="pin-color" style="background:${color}"></div>
             <div class="pin-info">
                 <span class="pin-name">${pin.name}</span>
                 <span class="pin-type">${pin.type}</span>
-                <div class="pin-desc">${pin.desc}</div>
+                <div class="pin-desc">${desc}</div>
             </div>
         </div>
     `;
@@ -315,7 +413,7 @@ function bindEvents() {
             e.stopPropagation();
             const name = copyBtn.dataset.copy;
             copyToClipboard(name);
-            showToast(`已复制: ${name}`, 'success');
+            showToast(`${i18n('copied')}: ${name}`, 'success');
             return;
         }
 
@@ -369,23 +467,68 @@ function bindEvents() {
         }
     });
 
-    // 关联节点标签点击 → 搜索
+    // 关联节点标签点击 → 跳转到节点详情
     els.detailRelated.addEventListener('click', (e) => {
         const tag = e.target.closest('.related-tag');
         if (!tag) return;
-        const searchTerm = tag.dataset.search;
-        // 查找是否在当前数据中
-        const found = BLUEPRINT_NODES.find(n => n.enName === searchTerm);
+        const nodeId = tag.dataset.nodeId;
+        const found = BLUEPRINT_NODES.find(n => n.id === nodeId);
         if (found) {
             renderDetail(found.id);
-            // 滚动到对应卡片
             const cardEl = $(`.node-card[data-node-id="${found.id}"]`);
             if (cardEl) {
                 cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
         } else {
-            showToast(`"${searchTerm}" 将在后续版本中添加`, 'info');
+            showToast(i18n('notAvailableYet'), 'info');
         }
+    });
+
+    // ============ 语言切换 ============
+    els.btnLangToggle.addEventListener('click', () => {
+        const newLang = getCurrentLang() === 'zh' ? 'en' : 'zh';
+        setLanguage(newLang);
+        // 重新渲染所有内容
+        renderCategoryNav();
+        renderContent();
+        // 如果有选中的节点，重新渲染详情
+        if (state.selectedNode) {
+            renderDetail(state.selectedNode);
+        }
+        showToast(i18n('langSwitched'), 'info');
+    });
+
+    // ============ 难度筛选 ============
+    $$('.diff-checkbox').forEach(cb => {
+        cb.addEventListener('change', () => {
+            if (cb.checked) {
+                state.activeDifficulties.add(cb.value);
+            } else {
+                state.activeDifficulties.delete(cb.value);
+            }
+            renderContent();
+        });
+    });
+
+    // ============ 使用频率滑块 ============
+    els.usageSlider.addEventListener('input', () => {
+        state.usageThreshold = parseInt(els.usageSlider.value);
+        if (state.usageThreshold === 0) {
+            els.usageValue.textContent = i18n('usageAll');
+        } else {
+            els.usageValue.textContent = i18n('usageThreshold', { value: state.usageThreshold });
+        }
+        renderContent();
+    });
+
+    // ============ 重置筛选 ============
+    els.btnResetFilters.addEventListener('click', () => {
+        state.activeDifficulties = new Set(['essential', 'common', 'advanced']);
+        state.usageThreshold = 0;
+        els.usageSlider.value = 0;
+        els.usageValue.textContent = i18n('usageAll');
+        $$('.diff-checkbox').forEach(cb => { cb.checked = true; });
+        renderContent();
     });
 
     // ============ 拖拽功能 ============
@@ -419,7 +562,7 @@ function bindEvents() {
         state.isDragging = false;
         $$('.node-card.dragging').forEach(c => c.classList.remove('dragging'));
         els.dragGhost.classList.add('hidden');
-        showToast('💡 提示: 在 UE5 蓝图编辑器中右键 → 粘贴节点名搜索', 'info');
+        showToast(i18n('dragTip'), 'info');
     });
 
     // 阻止拖拽到自身
@@ -436,18 +579,35 @@ function closeDetail() {
     $$('.node-card.active').forEach(c => c.classList.remove('active'));
 }
 
+// ============ 更新筛选统计 ============
+function updateFilterStats() {
+    const totalNodes = BLUEPRINT_NODES.filter(n => n.category === state.currentCategory).length;
+    const visibleCards = els.nodeGrid.querySelectorAll('.node-card').length;
+    els.filterStats.textContent = i18n('showingNodes', { count: visibleCards }) + ` / ${totalNodes}`;
+}
+
 // ============ 工具函数 ============
 
-/** 获取节点类型中文标签 */
+/** 获取节点类型中文/英文标签 */
 function getTypeLabel(type) {
-    const labels = {
-        function: '函数',
-        event: '事件',
-        pure: '纯函数',
-        macro: '宏',
-        variable: '异步'
+    const keyMap = {
+        function: 'typeFunction',
+        event: 'typeEvent',
+        pure: 'typePure',
+        macro: 'typeMacro',
+        variable: 'typeLatent'
     };
-    return labels[type] || type;
+    return i18n(keyMap[type] || type);
+}
+
+/** 获取难度显示标签 */
+function getDifficultyLabel(difficulty) {
+    const keyMap = {
+        essential: 'diffEssential',
+        common: 'diffCommon',
+        advanced: 'diffAdvanced'
+    };
+    return i18n(keyMap[difficulty] || difficulty);
 }
 
 /** 获取节点类型对应颜色 */
@@ -472,7 +632,6 @@ function getPinColor(type) {
     if (t === 'string' || t === 'name' || t === 'text') return 'var(--pin-string)';
     if (t === 'vector') return 'var(--pin-vector)';
     if (t === 'rotator') return 'var(--pin-rotator)';
-    // Object 类型 (Actor, Character, Component 等)
     return 'var(--pin-object)';
 }
 
@@ -495,30 +654,43 @@ async function copyToClipboard(text) {
 
 /** 格式化完整节点信息 (文本格式) */
 function formatFullInfo(node) {
-    let info = `=== ${node.name} (${node.enName}) ===\n`;
-    info += `类型: ${getTypeLabel(node.type)}\n`;
-    info += `分类: ${node.subCategory}\n\n`;
-    info += `📝 功能描述:\n${node.description}\n\n`;
+    const lang = getCurrentLang();
+    const displayName = getNodeDisplayName(node);
+    const desc = getNodeDesc(node);
+    const tips = getNodeTips(node);
+
+    let info = `=== ${displayName.primary}${displayName.secondary ? ' (' + displayName.secondary + ')' : ''} ===\n`;
+    info += `${i18n('fmtType')}: ${getTypeLabel(node.type)}\n`;
+    info += `${i18n('fmtCategory')}: ${getSubCatDisplay(node.subCategory)}\n`;
+    info += `${i18n('difficultyLabel')}: ${getDifficultyLabel(node.difficulty)}\n`;
+    info += `${i18n('frequencyLabel')}: ${node.frequency}%\n\n`;
+
+    info += `📝 ${i18n('fmtDesc')}:\n${desc}\n\n`;
 
     if (node.inputs.length) {
-        info += `📥 输入引脚:\n`;
+        info += `📥 ${i18n('fmtInputPins')}:\n`;
         node.inputs.forEach(p => {
-            info += `  • ${p.name} (${p.type}): ${p.desc}\n`;
+            info += `  • ${p.name} (${p.type}): ${getPinDesc(p)}\n`;
         });
         info += '\n';
     }
 
     if (node.outputs.length) {
-        info += `📤 输出引脚:\n`;
+        info += `📤 ${i18n('fmtOutputPins')}:\n`;
         node.outputs.forEach(p => {
-            info += `  • ${p.name} (${p.type}): ${p.desc}\n`;
+            info += `  • ${p.name} (${p.type}): ${getPinDesc(p)}\n`;
         });
         info += '\n';
     }
 
-    info += `💡 使用提示:\n${node.tips}\n\n`;
-    info += `🔗 常搭配: ${node.related.join(', ')}\n`;
-    info += `\n在 UE5 蓝图编辑器中搜索: ${node.enName}`;
+    info += `💡 ${i18n('fmtTips')}:\n${tips}\n\n`;
+    // related 现在是节点 ID 数组，需要转换为 enName
+    const relatedNames = node.related.map(id => {
+        const relatedNode = BLUEPRINT_NODES.find(n => n.id === id);
+        return relatedNode ? relatedNode.enName : id;
+    }).filter(Boolean);
+    info += `🔗 ${i18n('fmtRelated')}: ${relatedNames.join(', ')}\n`;
+    info += `\n${i18n('fmtSearchInUE')}: ${node.enName}`;
 
     return info;
 }
@@ -537,4 +709,3 @@ function showToast(message, type = 'info') {
 
 // ============ 启动 ============
 document.addEventListener('DOMContentLoaded', init);
-
