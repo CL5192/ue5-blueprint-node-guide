@@ -1,6 +1,6 @@
 /**
- * UE5 蓝图节点数据 - 流程控制模块 (Flow Control)
- * 版本: UE 5.3 / 5.4
+ * UE5 Blueprint node data — Flow Control
+ * UE version: 5.3 / 5.4
  */
 
 const FLOW_SUB_CATEGORIES = {

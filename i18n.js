@@ -1,32 +1,32 @@
 /**
- * UE5 蓝图节点学习工具 - 国际化 (i18n)
- * 
- * 支持中文 (zh) 和英文 (en) 两种语言
- * 节点名称 (enName) 始终保持英文显示
- * 
- * 使用方式:
- *   i18n('key')          - 获取当前语言的翻译
- *   i18n('key', {count:5}) - 获取带参数的翻译
- *   setLanguage('en')    - 切换语言
- *   getCurrentLang()     - 获取当前语言代码
- *   updateAllI18nElements() - 刷新所有 data-i18n 元素
+ * UE5 Blueprint Node Learning Tool — i18n
+ *
+ * Supports Chinese (zh) and English (en).
+ * Node titles (enName) stay in English in both modes.
+ *
+ * Usage:
+ *   i18n('key')               — string for current language
+ *   i18n('key', { count: 5 }) — string with placeholders
+ *   setLanguage('en')         — switch language
+ *   getCurrentLang()          — current language code
+ *   updateAllI18nElements()   — refresh [data-i18n] elements
  */
 
 const I18N_DATA = {
     zh: {
-        // === 页面标题 ===
+        // === Page title ===
         pageTitle: 'UE5 蓝图节点学习工具',
         pageSubtitle: 'Blueprint Node Learning Tool',
 
-        // === 顶部栏 ===
+        // === Top bar ===
         searchPlaceholder: '搜索节点名称、功能描述...',
         langToggle: '🌍 English',
 
-        // === 侧栏 ===
+        // === Sidebar ===
         sidebarTitle: '节点分类',
         comingSoon: '即将推出',
 
-        // === 筛选 ===
+        // === Filters ===
         filterTitle: '筛选条件',
         difficultyFilter: '难度筛选',
         usageFilter: '使用频率',
@@ -34,7 +34,7 @@ const I18N_DATA = {
         usageThreshold: '频率 ≥ {value}',
         resetFilters: '重置筛选',
 
-        // 难度等级
+        // Difficulty levels
         essential: '必学',
         essentialDesc: '初学者必须掌握的核心节点',
         common: '常用',
@@ -42,7 +42,7 @@ const I18N_DATA = {
         advanced: '进阶',
         advancedDesc: '特定场景下使用的专业节点',
 
-        // === 内容区 ===
+        // === Content ===
         viewGrid: '网格视图',
         viewList: '列表视图',
         allSubCategories: '全部',
@@ -53,35 +53,35 @@ const I18N_DATA = {
         nodeCount: '{count} 个节点',
         showingNodes: '显示 {count} 个节点',
 
-        // 类型图例
+        // Type legend
         legendFunction: '函数 (Function)',
         legendEvent: '事件 (Event)',
         legendPure: '纯函数 (Pure)',
         legendMacro: '宏/时间轴 (Macro)',
         legendLatent: '异步 (Latent)',
 
-        // 节点类型标签
+        // Node type labels
         typeFunction: '函数',
         typeEvent: '事件',
         typePure: '纯函数',
         typeMacro: '宏',
         typeLatent: '异步',
 
-        // 引脚
+        // Pins
         inputPins: '输入',
         outputPins: '输出',
         noPins: '无引脚',
 
-        // 卡片
+        // Card
         dragHint: '拖拽到 UE5 蓝图编辑器，或点击查看详情',
         copyNodeName: '复制节点名',
 
-        // 难度标签
+        // Difficulty badges
         diffEssential: '⭐ 必学',
         diffCommon: '📘 常用',
         diffAdvanced: '🔧 进阶',
 
-        // === 详情面板 ===
+        // === Detail panel ===
         detailPlaceholderTitle: '点击任意节点查看详情',
         detailPlaceholderSub: '或拖拽节点到 UE5 蓝图编辑器',
         sectionDesc: '📝 功能描述',
@@ -98,14 +98,14 @@ const I18N_DATA = {
         difficultyLabel: '难度',
         frequencyLabel: '使用频率',
 
-        // === Toast 提示 ===
+        // === Toast ===
         copied: '已复制',
         copiedFull: '已复制完整信息',
         dragTip: '💡 提示: 在 UE5 蓝图编辑器中右键 → 粘贴节点名搜索',
         notAvailableYet: '将在后续版本中添加',
         langSwitched: '已切换为中文',
 
-        // === 分类名称 ===
+        // === Category names ===
         catCore: '常用基础',
         catMovement: '运动',
         catInput: '输入',
@@ -114,7 +114,7 @@ const I18N_DATA = {
         catCollision: '碰撞与检测',
         catAnimation: '动画',
 
-        // === 分类描述 ===
+        // === Category descriptions ===
         catCoreDesc: 'BeginPlay、生成/销毁、引用获取、有效性判断、Cast、UI 基础等高频通用节点',
         catMovementDesc: '角色移动、旋转、跳跃等运动相关蓝图节点',
         catInputDesc: '键盘、鼠标、手柄等输入事件节点',
@@ -123,7 +123,7 @@ const I18N_DATA = {
         catCollisionDesc: '碰撞检测、重叠事件、射线检测',
         catAnimationDesc: '动画播放、蒙太奇、混合空间',
 
-        // === 子分类 ===
+        // === Subcategories ===
         subBasicMovement: '基础移动',
         subCharacterControl: '角色控制',
         subRotation: '旋转',
@@ -133,7 +133,7 @@ const I18N_DATA = {
         subSpeedAccel: '速度与加速度',
         subInterpMotion: '插值运动',
 
-        // === Input 子分类 ===
+        // === Input subcategories ===
         subInputPlayer: '玩家与控制器',
         subInputEnableDisable: '启用/禁用输入',
         subInputController: '视角/控制器输入',
@@ -141,32 +141,32 @@ const I18N_DATA = {
         subInputInputMode: '输入模式',
         subInputKeys: '按键与轴值',
 
-        // === Math 子分类 ===
+        // === Math subcategories ===
         subMathArithmetic: '算术运算',
         subMathVector: '向量运算',
         subMathInterpolation: '插值与平滑',
         subMathRangeClamp: '范围与限制',
         subMathRandom: '随机',
 
-        // === Flow 子分类 ===
+        // === Flow subcategories ===
         subFlowBranching: '分支与选择',
         subFlowLoops: '循环',
         subFlowTiming: '延迟与计时',
         subFlowStateful: '状态控制',
         subFlowDebug: '调试',
 
-        // === Collision 子分类 ===
+        // === Collision subcategories ===
         subCollisionTrace: '射线/扫掠检测',
         subCollisionOverlap: '重叠事件',
         subCollisionHit: '命中结果',
         subCollisionSettings: '碰撞设置',
 
-        // === Animation 子分类 ===
+        // === Animation subcategories ===
         subAnimAnimInstance: '动画实例',
         subAnimMontage: '蒙太奇',
         subAnimPlayback: '播放与模式',
 
-        // === Core 子分类 ===
+        // === Core subcategories ===
         subCoreLifecycle: '生命周期',
         subCoreSpawning: '生成与销毁',
         subCoreReferences: '引用获取',
@@ -175,7 +175,7 @@ const I18N_DATA = {
         subCoreUI: 'UI/UMG 基础',
         subCoreActorComponent: 'Actor/组件操作',
 
-        // === 格式化信息 ===
+        // === Copy / format strings ===
         fmtType: '类型',
         fmtCategory: '分类',
         fmtDesc: '功能描述',
@@ -185,7 +185,7 @@ const I18N_DATA = {
         fmtRelated: '常搭配',
         fmtSearchInUE: '在 UE5 蓝图编辑器中搜索',
 
-        // === 学习模式 ===
+        // === Learning mode ===
         learningTitle: '学习模式：常规节点组合',
         learningSubtitle: '用“组合”为单位理解节点关系：每一步都能一键定位到主界面',
         learningTracks: '教程轨道',
@@ -392,13 +392,13 @@ const I18N_DATA = {
     }
 };
 
-// 当前语言 (从 localStorage 读取，默认中文)
+// Current language (localStorage; default zh)
 let _currentLang = localStorage.getItem('ue5tool_lang') || 'zh';
 
 /**
- * 获取翻译文本
- * @param {string} key - 翻译键名
- * @param {Object} [params] - 替换参数, 例如 {count: 5}
+ * Resolve a translation string for the current language
+ * @param {string} key - i18n key
+ * @param {Object} [params] - Placeholders, e.g. { count: 5 }
  * @returns {string}
  */
 function i18n(key, params) {
@@ -412,7 +412,7 @@ function i18n(key, params) {
 }
 
 /**
- * 获取当前语言代码
+ * Current language code
  * @returns {'zh'|'en'}
  */
 function getCurrentLang() {
@@ -420,7 +420,7 @@ function getCurrentLang() {
 }
 
 /**
- * 切换/设置语言
+ * Switch active language
  * @param {'zh'|'en'} lang
  */
 function setLanguage(lang) {
@@ -431,7 +431,7 @@ function setLanguage(lang) {
 }
 
 /**
- * 刷新所有带 data-i18n 属性的元素
+ * Refresh all elements with a data-i18n attribute
  */
 function updateAllI18nElements() {
     document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -445,8 +445,8 @@ function updateAllI18nElements() {
 }
 
 /**
- * 获取节点的描述文本（根据当前语言）
- * @param {Object} node - 节点对象
+ * Node description for current language
+ * @param {Object} node - Node record
  * @returns {string}
  */
 function getNodeDesc(node) {
@@ -454,8 +454,8 @@ function getNodeDesc(node) {
 }
 
 /**
- * 获取节点的提示文本（根据当前语言）
- * @param {Object} node - 节点对象
+ * Node tips for current language
+ * @param {Object} node - Node record
  * @returns {string}
  */
 function getNodeTips(node) {
@@ -463,8 +463,8 @@ function getNodeTips(node) {
 }
 
 /**
- * 获取节点的显示名称（中文名仅在中文模式显示，英文名始终显示）
- * @param {Object} node - 节点对象
+ * Primary/secondary display names (Chinese primary only in zh mode; enName always available)
+ * @param {Object} node - Node record
  * @returns {{primary: string, secondary: string}}
  */
 function getNodeDisplayName(node) {
@@ -476,8 +476,8 @@ function getNodeDisplayName(node) {
 }
 
 /**
- * 获取引脚描述文本（根据当前语言）
- * @param {Object} pin - 引脚对象
+ * Pin description for current language
+ * @param {Object} pin - Pin record
  * @returns {string}
  */
 function getPinDesc(pin) {
@@ -485,8 +485,8 @@ function getPinDesc(pin) {
 }
 
 /**
- * 获取分类的显示名称和描述
- * @param {Object} cat - 分类对象
+ * Category title and description for current language
+ * @param {Object} cat - Category record
  * @returns {{name: string, desc: string}}
  */
 function getCatDisplay(cat) {
@@ -503,8 +503,8 @@ function getCatDisplay(cat) {
 }
 
 /**
- * 获取子分类的显示名称
- * @param {string} subCat - 子分类中文名
+ * Localized subcategory label (falls back to id if no mapping)
+ * @param {string} subCat - Subcategory id
  * @returns {string}
  */
 function getSubCatDisplay(subCat) {

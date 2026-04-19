@@ -1,9 +1,6 @@
 /**
- * UE5 蓝图学习模式数据 - 常规节点组合教程
- * 
- * 说明：
- * - 这是“学习内容数据”，不属于节点模块，但仍放在 data/ 目录以保持结构一致
- * - 通过 window.LEARNING_TRACKS 暴露给 app.js
+ * Learning-mode tracks (node combos) — not a node module, but lives under data/
+ * for layout consistency. Exposed as window.LEARNING_TRACKS for app.js.
  */
 
 (function() {

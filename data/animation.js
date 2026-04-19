@@ -1,6 +1,6 @@
 /**
- * UE5 蓝图节点数据 - 动画模块 (Animation)
- * 版本: UE 5.3 / 5.4
+ * UE5 Blueprint node data — Animation
+ * UE version: 5.3 / 5.4
  */
 
 const ANIMATION_SUB_CATEGORIES = {

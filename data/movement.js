@@ -1,12 +1,11 @@
 /**
- * UE5 蓝图节点数据 - 运动模块 (Movement)
- * 版本: UE 5.3 / 5.4
- * 
- * 此文件包含所有运动相关的节点数据
- * 每个模块文件应导出: { nodes: [...], subCategories: [...] }
+ * UE5 Blueprint node data — Movement module
+ * UE version: 5.3 / 5.4
+ *
+ * Movement-related nodes. Each module file exports { nodes, subCategories }.
  */
 
-// 运动模块的子分类定义（仅此模块使用的子分类）
+// Subcategory id → i18n key (movement-only)
 const MOVEMENT_SUB_CATEGORIES = {
     'basicMovement': 'subBasicMovement',
     'characterControl': 'subCharacterControl',
@@ -18,7 +17,7 @@ const MOVEMENT_SUB_CATEGORIES = {
     'interpMotion': 'subInterpMotion',
 };
 
-// 运动模块的节点数据
+// Movement node records
 const MOVEMENT_NODES = [
     {
         id: 'mov_add_movement_input',
@@ -905,15 +904,15 @@ const MOVEMENT_NODES = [
     }
 ];
 
-// 导出模块数据
+// Export for Node and browser
 if (typeof module !== 'undefined' && module.exports) {
-    // Node.js 环境
+    // Node.js
     module.exports = {
         nodes: MOVEMENT_NODES,
         subCategories: MOVEMENT_SUB_CATEGORIES
     };
 } else {
-    // 浏览器环境 - 添加到全局对象
+    // Browser — attach to window
     window.MODULE_MOVEMENT = {
         nodes: MOVEMENT_NODES,
         subCategories: MOVEMENT_SUB_CATEGORIES

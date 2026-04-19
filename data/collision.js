@@ -1,6 +1,6 @@
 /**
- * UE5 蓝图节点数据 - 碰撞与检测模块 (Collision & Detection)
- * 版本: UE 5.3 / 5.4
+ * UE5 Blueprint node data — Collision & Detection
+ * UE version: 5.3 / 5.4
  */
 
 const COLLISION_SUB_CATEGORIES = {

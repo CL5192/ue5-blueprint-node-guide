@@ -1,27 +1,27 @@
 /**
- * UE5 蓝图节点学习工具 - 主逻辑
- * 功能: 分类导航、子分类筛选、节点卡片展示、详情面板、拖拽 & 复制、搜索
- *       + 难度筛选、使用频率筛选、中英文切换
+ * UE5 Blueprint Node Learning Tool — main application logic
+ * Features: category nav, subcategory filters, node cards, detail panel, drag & copy, search,
+ *           difficulty filter, usage frequency filter, zh/en language toggle
  */
 
-// ============ 全局状态 ============
+// ============ Global state ============
 const state = {
-    currentCategory: 'movement',   // 当前选中的大类 ID
-    currentSubCategory: null,       // 当前选中的子分类 (null=全部)
-    currentView: 'grid',            // 视图模式: grid | list
-    selectedNode: null,             // 当前选中查看详情的节点 ID
-    searchQuery: '',                // 搜索关键词
-    isDragging: false,              // 是否正在拖拽
-    // 筛选状态
+    currentCategory: 'movement',   // Current top-level category id
+    currentSubCategory: null,       // Current subcategory (null = all)
+    currentView: 'grid',            // View mode: grid | list
+    selectedNode: null,             // Selected node id for detail panel
+    searchQuery: '',                // Search query string
+    isDragging: false,              // Whether a card is being dragged
+    // Filter state
     activeDifficulties: new Set(['essential', 'common', 'advanced']),
-    usageThreshold: 0,              // 使用频率最低阈值 (0=全部)
-    // 学习模式
+    usageThreshold: 0,              // Min usage frequency (0 = all)
+    // Learning mode
     learningOpen: false,
     learningTrackId: null,
     learningStepIndex: 0,
 };
 
-// ============ DOM 引用 ============
+// ============ DOM references ============
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
 
@@ -54,14 +54,14 @@ const els = {
     dragGhost: $('#dragGhost'),
     dragGhostText: $('#dragGhostText'),
     toastContainer: $('#toastContainer'),
-    // 筛选相关
+    // Filters
     btnLangToggle: $('#btnLangToggle'),
     usageSlider: $('#usageSlider'),
     usageValue: $('#usageValue'),
     btnResetFilters: $('#btnResetFilters'),
     filterStats: $('#filterStats'),
 
-    // 学习模式
+    // Learning mode
     btnLearningMode: $('#btnLearningMode'),
     learningOverlay: $('#learningOverlay'),
     learningCloseBtn: $('#learningCloseBtn'),
@@ -77,18 +77,18 @@ const els = {
     learningMarkStepBtn: $('#learningMarkStepBtn'),
 };
 
-// ============ 初始化 ============
+// ============ Init ============
 function init() {
     renderCategoryNav();
     renderContent();
     bindEvents();
     updateFilterStats();
-    // 初始语言设置
+    // Initial language from i18n
     updateAllI18nElements();
     initLearningMode();
 }
 
-// ============ 渲染左侧分类导航 ============
+// ============ Render left category nav ============
 function renderCategoryNav() {
     const counts = {};
     BLUEPRINT_NODES.forEach(n => {
@@ -118,7 +118,7 @@ function renderCategoryNav() {
     }).join('');
 }
 
-// ============ 渲染主内容区 ============
+// ============ Render main content ============
 function renderContent() {
     const cat = NODE_CATEGORIES.find(c => c.id === state.currentCategory);
     if (!cat) return;
@@ -126,7 +126,7 @@ function renderContent() {
     const display = getCatDisplay(cat);
     const lang = getCurrentLang();
 
-    // 更新标题
+    // Update header title
     if (lang === 'zh') {
         els.currentCategory.textContent = `${cat.name} (${cat.enName})`;
     } else {
@@ -134,14 +134,14 @@ function renderContent() {
     }
     els.currentCategoryDesc.textContent = display.desc;
 
-    // 渲染子分类标签
+    // Subcategory chips
     renderSubTags(cat);
 
-    // 渲染节点
+    // Node grid
     renderNodes();
 }
 
-// ============ 渲染子分类标签 ============
+// ============ Render subcategory chips ============
 function renderSubTags(cat) {
     const allText = i18n('allSubCategories');
     const allTag = `<button class="sub-tag ${!state.currentSubCategory ? 'active' : ''}" data-sub="__all__">${allText}</button>`;
@@ -156,7 +156,7 @@ function renderSubTags(cat) {
 }
 
 /**
- * 获取某子分类下符合当前筛选条件的节点数
+ * Count nodes in a subcategory that pass current filters
  */
 function getFilteredNodesForSubCategory(catId, subCat) {
     return BLUEPRINT_NODES.filter(n => {
@@ -168,29 +168,29 @@ function getFilteredNodesForSubCategory(catId, subCat) {
     });
 }
 
-// ============ 渲染节点卡片 ============
+// ============ Render node cards ============
 function renderNodes() {
     let nodes = BLUEPRINT_NODES.filter(n => n.category === state.currentCategory);
 
-    // 子分类筛选
+    // Subcategory filter
     if (state.currentSubCategory) {
         nodes = nodes.filter(n => n.subCategory === state.currentSubCategory);
     }
 
-    // 难度筛选
+    // Difficulty filter
     nodes = nodes.filter(n => state.activeDifficulties.has(n.difficulty));
 
-    // 频率筛选
+    // Usage frequency filter
     nodes = nodes.filter(n => n.frequency >= state.usageThreshold);
 
-    // 搜索筛选
+    // Search filter
     if (state.searchQuery) {
         const q = state.searchQuery.toLowerCase();
         nodes = BLUEPRINT_NODES.filter(n => {
-            // 也要应用难度/频率筛选
+            // Still apply difficulty / frequency filters
             if (!state.activeDifficulties.has(n.difficulty)) return false;
             if (n.frequency < state.usageThreshold) return false;
-            // 搜索子分类时，同时搜索 ID 和显示名称
+            // Match subcategory id and localized display name
             const subCatDisplay = getSubCatDisplay(n.subCategory).toLowerCase();
             return (
                 n.name.toLowerCase().includes(q) ||
@@ -201,7 +201,7 @@ function renderNodes() {
                 subCatDisplay.includes(q)
             );
         });
-        // 搜索时显示所有分类的结果
+        // Search spans all categories in current results
         const searchLabel = i18n('searchResult');
         els.currentCategory.textContent = `${searchLabel}: "${state.searchQuery}"`;
         els.currentCategoryDesc.textContent = i18n('foundNodes', { count: nodes.length });
@@ -223,7 +223,7 @@ function renderNodes() {
         return;
     }
 
-    // 按子分类分组
+    // Group by subcategory
     const grouped = {};
     nodes.forEach(n => {
         const key = n.subCategory || '其他';
@@ -233,7 +233,7 @@ function renderNodes() {
 
     let html = '';
 
-    // 类型图例
+    // Type legend
     html += `<div class="type-legend">
         <div class="legend-item"><div class="legend-dot" style="background:var(--node-function)"></div>${i18n('legendFunction')}</div>
         <div class="legend-item"><div class="legend-dot" style="background:var(--node-event)"></div>${i18n('legendEvent')}</div>
@@ -260,7 +260,7 @@ function renderNodes() {
     updateFilterStats();
 }
 
-// ============ 渲染单个节点卡片 ============
+// ============ Render a single node card ============
 function renderNodeCard(node) {
     const typeClass = `type-${node.type}`;
     const typeLabel = getTypeLabel(node.type);
@@ -271,13 +271,13 @@ function renderNodeCard(node) {
     const lang = getCurrentLang();
     const displayName = getNodeDisplayName(node);
 
-    // 难度徽章
+    // Difficulty badge
     const diffLabel = getDifficultyLabel(node.difficulty);
 
-    // 频率条颜色
+    // Frequency bar color
     const freqClass = node.frequency >= 80 ? 'freq-high' : node.frequency >= 50 ? 'freq-mid' : 'freq-low';
 
-    // 引脚文本
+    // Pin labels (i18n)
     const inputText = i18n('inputPins');
     const outputText = i18n('outputPins');
     const noPinsText = i18n('noPins');
@@ -315,7 +315,7 @@ function renderNodeCard(node) {
     `;
 }
 
-// ============ 渲染详情面板 ============
+// ============ Render detail panel ============
 function renderDetail(nodeId) {
     const node = BLUEPRINT_NODES.find(n => n.id === nodeId);
     if (!node) return;
@@ -325,53 +325,53 @@ function renderDetail(nodeId) {
     els.detailPlaceholder.classList.add('hidden');
     els.detailContent.classList.remove('hidden');
 
-    // 标记类型
+    // Type badge
     const typeClass = `type-${node.type}`;
     const typeLabel = getTypeLabel(node.type);
     els.detailBadge.className = `detail-badge card-type ${typeClass}`;
     els.detailBadge.textContent = typeLabel;
 
-    // 难度标记
+    // Difficulty badge
     const diffLabel = getDifficultyLabel(node.difficulty);
     els.detailDiffBadge.className = `detail-diff-badge ${node.difficulty}`;
     els.detailDiffBadge.textContent = diffLabel;
 
-    // 名称
+    // Names
     const displayName = getNodeDisplayName(node);
     els.detailName.textContent = displayName.primary;
     els.detailEnName.textContent = displayName.secondary || node.enName;
 
-    // 描述 & 提示
+    // Description & tips
     els.detailDesc.textContent = getNodeDesc(node);
     els.detailTips.textContent = getNodeTips(node);
 
-    // 频率条
+    // Frequency bar
     els.detailFreqFill.style.width = node.frequency + '%';
     els.detailFreqPercent.textContent = node.frequency + '%';
 
-    // 输入引脚
+    // Input pins
     els.detailInputs.innerHTML = node.inputs.length > 0
         ? node.inputs.map(pin => renderPinItem(pin, 'input')).join('')
         : `<p style="color:var(--text-muted); font-size:0.82rem;">${i18n('noInputPins')}</p>`;
 
-    // 输出引脚
+    // Output pins
     els.detailOutputs.innerHTML = node.outputs.length > 0
         ? node.outputs.map(pin => renderPinItem(pin, 'output')).join('')
         : `<p style="color:var(--text-muted); font-size:0.82rem;">${i18n('noOutputPins')}</p>`;
 
-    // 关联节点 (related 现在是节点 ID 数组)
+    // Related nodes (`related` is an array of node ids)
     els.detailRelated.innerHTML = node.related.map(relatedId => {
         const relatedNode = BLUEPRINT_NODES.find(n => n.id === relatedId);
         if (!relatedNode) return '';
         return `<span class="related-tag" data-node-id="${relatedId}">${relatedNode.enName}</span>`;
     }).filter(html => html).join('');
 
-    // 更新卡片高亮
+    // Highlight active card
     $$('.node-card').forEach(card => {
         card.classList.toggle('active', card.dataset.nodeId === nodeId);
     });
 
-    // 绑定复制按钮
+    // Copy button handlers
     els.btnCopyName.onclick = () => {
         copyToClipboard(node.enName);
         showToast(`${i18n('copied')}: ${node.enName}`, 'success');
@@ -384,7 +384,7 @@ function renderDetail(nodeId) {
     };
 }
 
-// ============ 渲染引脚条目 ============
+// ============ Render pin row ============
 function renderPinItem(pin, direction) {
     const color = getPinColor(pin.type);
     const desc = getPinDesc(pin);
@@ -400,9 +400,9 @@ function renderPinItem(pin, direction) {
     `;
 }
 
-// ============ 事件绑定 ============
+// ============ Event bindings ============
 function bindEvents() {
-    // 分类导航点击
+    // Category nav
     els.categoryNav.addEventListener('click', (e) => {
         const item = e.target.closest('.category-item');
         if (!item || item.classList.contains('coming-soon')) return;
@@ -415,7 +415,7 @@ function bindEvents() {
         closeDetail();
     });
 
-    // 子分类标签点击
+    // Subcategory chip click
     els.subTags.addEventListener('click', (e) => {
         const tag = e.target.closest('.sub-tag');
         if (!tag) return;
@@ -425,9 +425,9 @@ function bindEvents() {
         renderNodes();
     });
 
-    // 节点卡片点击 & 复制按钮
+    // Node card click & copy button
     els.nodeGrid.addEventListener('click', (e) => {
-        // 复制按钮
+        // Copy button
         const copyBtn = e.target.closest('.card-copy-btn');
         if (copyBtn) {
             e.stopPropagation();
@@ -437,17 +437,17 @@ function bindEvents() {
             return;
         }
 
-        // 卡片点击 → 显示详情
+        // Card click → open detail
         const card = e.target.closest('.node-card');
         if (card) {
             renderDetail(card.dataset.nodeId);
         }
     });
 
-    // 关闭详情
+    // Close detail
     els.closeDetail.addEventListener('click', closeDetail);
 
-    // 视图切换
+    // Grid / list toggle
     $$('.btn-view').forEach(btn => {
         btn.addEventListener('click', () => {
             state.currentView = btn.dataset.view;
@@ -456,7 +456,7 @@ function bindEvents() {
         });
     });
 
-    // 搜索
+    // Search input
     let searchTimer;
     els.searchInput.addEventListener('input', (e) => {
         clearTimeout(searchTimer);
@@ -470,14 +470,14 @@ function bindEvents() {
         }, 250);
     });
 
-    // Ctrl+K 快捷键聚焦搜索
+    // Ctrl+K focuses search
     document.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
             e.preventDefault();
             els.searchInput.focus();
             els.searchInput.select();
         }
-        // Ctrl+L 打开学习模式
+        // Ctrl+L opens learning mode
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') {
             e.preventDefault();
             openLearningMode();
@@ -496,7 +496,7 @@ function bindEvents() {
         }
     });
 
-    // 关联节点标签点击 → 跳转到节点详情
+    // Related-node tag → jump to that node’s detail
     els.detailRelated.addEventListener('click', (e) => {
         const tag = e.target.closest('.related-tag');
         if (!tag) return;
@@ -513,21 +513,21 @@ function bindEvents() {
         }
     });
 
-    // ============ 语言切换 ============
+    // ============ Language toggle ============
     els.btnLangToggle.addEventListener('click', () => {
         const newLang = getCurrentLang() === 'zh' ? 'en' : 'zh';
         setLanguage(newLang);
-        // 重新渲染所有内容
+        // Re-render everything
         renderCategoryNav();
         renderContent();
-        // 如果有选中的节点，重新渲染详情
+        // Refresh detail if a node is selected
         if (state.selectedNode) {
             renderDetail(state.selectedNode);
         }
         showToast(i18n('langSwitched'), 'info');
     });
 
-    // ============ 难度筛选 ============
+    // ============ Difficulty checkboxes ============
     $$('.diff-checkbox').forEach(cb => {
         cb.addEventListener('change', () => {
             if (cb.checked) {
@@ -539,7 +539,7 @@ function bindEvents() {
         });
     });
 
-    // ============ 使用频率滑块 ============
+    // ============ Usage frequency slider ============
     els.usageSlider.addEventListener('input', () => {
         state.usageThreshold = parseInt(els.usageSlider.value);
         if (state.usageThreshold === 0) {
@@ -550,7 +550,7 @@ function bindEvents() {
         renderContent();
     });
 
-    // ============ 重置筛选 ============
+    // ============ Reset filters ============
     els.btnResetFilters.addEventListener('click', () => {
         state.activeDifficulties = new Set(['essential', 'common', 'advanced']);
         state.usageThreshold = 0;
@@ -560,7 +560,7 @@ function bindEvents() {
         renderContent();
     });
 
-    // ============ 拖拽功能 ============
+    // ============ Drag & drop ============
     els.nodeGrid.addEventListener('dragstart', (e) => {
         const card = e.target.closest('.node-card');
         if (!card) return;
@@ -572,16 +572,16 @@ function bindEvents() {
         state.isDragging = true;
         card.classList.add('dragging');
 
-        // 设置拖拽数据 - 节点英文名（可粘贴到蓝图搜索栏）
+        // Drag payload: node enName (paste into Blueprint search)
         e.dataTransfer.setData('text/plain', node.enName);
         e.dataTransfer.effectAllowed = 'copy';
 
-        // 自定义拖拽图标
+        // Custom drag image
         els.dragGhost.classList.remove('hidden');
         els.dragGhostText.textContent = node.enName;
         e.dataTransfer.setDragImage(els.dragGhost, 0, 0);
 
-        // 延迟隐藏 ghost (浏览器已经截图)
+        // Hide ghost after one frame (browser captured drag image)
         requestAnimationFrame(() => {
             els.dragGhost.classList.add('hidden');
         });
@@ -594,19 +594,19 @@ function bindEvents() {
         showToast(i18n('dragTip'), 'info');
     });
 
-    // 阻止拖拽到自身
+    // Allow drop target handling while dragging
     document.addEventListener('dragover', (e) => {
         if (state.isDragging) e.preventDefault();
     });
 }
 
-// ============ 学习模式 ============
+// ============ Learning mode ============
 const LEARNING_STORAGE_KEY = 'ue5tool_learning_progress_v1';
 
 function initLearningMode() {
     if (!els.btnLearningMode || !els.learningOverlay) return;
 
-    // 默认轨道：使用上次记录，否则第一条
+    // Default track: last session or first track
     const tracks = getLearningTracks();
     const progress = loadLearningProgress();
     state.learningTrackId = progress.lastTrackId || tracks[0]?.id || null;
@@ -617,7 +617,7 @@ function initLearningMode() {
     els.btnLearningMode.addEventListener('click', () => openLearningMode());
     els.learningCloseBtn?.addEventListener('click', closeLearningMode);
 
-    // 点击遮罩空白处关闭（点击内容区域不关闭）
+    // Click backdrop to close (not inner shell)
     els.learningOverlay.addEventListener('click', (e) => {
         if (e.target === els.learningOverlay) closeLearningMode();
     });
@@ -626,7 +626,7 @@ function initLearningMode() {
     els.learningNextStep?.addEventListener('click', () => moveLearningStep(1));
     els.learningMarkStepBtn?.addEventListener('click', toggleLearningStepDone);
 
-    // 轨道/步骤点击委托
+    // Track / step list delegation
     els.learningTrackList?.addEventListener('click', (e) => {
         const item = e.target.closest('.learning-track-item');
         if (!item) return;
@@ -643,7 +643,7 @@ function initLearningMode() {
         selectLearningStep(idx);
     });
 
-    // 节点 pill 点击：跳转回主界面并打开详情
+    // Node pill → main view + detail
     els.learningNodesList?.addEventListener('click', (e) => {
         const pill = e.target.closest('.learning-node-pill');
         if (!pill) return;
@@ -844,16 +844,16 @@ function renderLearningDiagram(nodeIds) {
 }
 
 /**
- * 跳转到某个节点：切换分类、渲染、打开详情、滚动定位
+ * Jump to a node: switch category, render, open detail, scroll into view
  */
 function jumpToNode(nodeId, opts = { closeLearning: false }) {
     const node = BLUEPRINT_NODES.find(n => n.id === nodeId);
     if (!node) return false;
 
-    // 退出学习模式（可选）
+    // Optionally exit learning mode
     if (opts.closeLearning) closeLearningMode({ silent: true });
 
-    // 清空搜索，切换到节点所在分类
+    // Clear search; switch to node’s category
     state.searchQuery = '';
     els.searchInput.value = '';
     state.currentCategory = node.category;
@@ -861,14 +861,14 @@ function jumpToNode(nodeId, opts = { closeLearning: false }) {
     renderCategoryNav();
     renderContent();
 
-    // 打开详情并滚动到卡片
+    // Open detail and scroll card into view
     renderDetail(node.id);
     const cardEl = document.querySelector(`.node-card[data-node-id="${node.id}"]`);
     if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return true;
 }
 
-// ============ 关闭详情面板 ============
+// ============ Close detail panel ============
 function closeDetail() {
     state.selectedNode = null;
     els.detailPlaceholder.classList.remove('hidden');
@@ -876,16 +876,16 @@ function closeDetail() {
     $$('.node-card.active').forEach(c => c.classList.remove('active'));
 }
 
-// ============ 更新筛选统计 ============
+// ============ Filter stats label ============
 function updateFilterStats() {
     const totalNodes = BLUEPRINT_NODES.filter(n => n.category === state.currentCategory).length;
     const visibleCards = els.nodeGrid.querySelectorAll('.node-card').length;
     els.filterStats.textContent = i18n('showingNodes', { count: visibleCards }) + ` / ${totalNodes}`;
 }
 
-// ============ 工具函数 ============
+// ============ Helpers ============
 
-/** 获取节点类型中文/英文标签 */
+/** Localized node type label */
 function getTypeLabel(type) {
     const keyMap = {
         function: 'typeFunction',
@@ -897,7 +897,7 @@ function getTypeLabel(type) {
     return i18n(keyMap[type] || type);
 }
 
-/** 获取难度显示标签 */
+/** Localized difficulty label */
 function getDifficultyLabel(difficulty) {
     const keyMap = {
         essential: 'diffEssential',
@@ -907,7 +907,7 @@ function getDifficultyLabel(difficulty) {
     return i18n(keyMap[difficulty] || difficulty);
 }
 
-/** 获取节点类型对应颜色 */
+/** Accent color for node type */
 function getNodeColor(type) {
     const colors = {
         function: 'var(--node-function)',
@@ -919,7 +919,7 @@ function getNodeColor(type) {
     return colors[type] || 'var(--node-function)';
 }
 
-/** 根据引脚类型获取颜色 */
+/** Pin color by pin type string */
 function getPinColor(type) {
     const t = type.toLowerCase();
     if (t === 'exec') return 'var(--pin-exec)';
@@ -932,7 +932,7 @@ function getPinColor(type) {
     return 'var(--pin-object)';
 }
 
-/** 复制到剪贴板 */
+/** Copy text to clipboard */
 async function copyToClipboard(text) {
     try {
         await navigator.clipboard.writeText(text);
@@ -949,7 +949,7 @@ async function copyToClipboard(text) {
     }
 }
 
-/** 格式化完整节点信息 (文本格式) */
+/** Build plain-text summary for copy */
 function formatFullInfo(node) {
     const lang = getCurrentLang();
     const displayName = getNodeDisplayName(node);
@@ -981,7 +981,7 @@ function formatFullInfo(node) {
     }
 
     info += `💡 ${i18n('fmtTips')}:\n${tips}\n\n`;
-    // related 现在是节点 ID 数组，需要转换为 enName
+    // `related` is node ids → resolve to enNames
     const relatedNames = node.related.map(id => {
         const relatedNode = BLUEPRINT_NODES.find(n => n.id === id);
         return relatedNode ? relatedNode.enName : id;
@@ -992,7 +992,7 @@ function formatFullInfo(node) {
     return info;
 }
 
-/** 显示 Toast 提示 */
+/** Toast notification */
 function showToast(message, type = 'info') {
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
@@ -1004,5 +1004,5 @@ function showToast(message, type = 'info') {
     }, 3000);
 }
 
-// ============ 启动 ============
+// ============ Boot ============
 document.addEventListener('DOMContentLoaded', init);

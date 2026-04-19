@@ -1,8 +1,8 @@
 /**
- * UE5 蓝图节点数据 - 常用基础模块 (Core)
- * 版本: UE 5.3 / 5.4
+ * UE5 Blueprint node data — Core (common essentials)
+ * UE version: 5.3 / 5.4
  *
- * 目标：把视频教程里“几乎每集都会出现”的通用节点补齐
+ * Fills in high-frequency nodes that appear in most tutorial episodes.
  */
 
 const CORE_SUB_CATEGORIES = {

@@ -1,23 +1,23 @@
 /**
- * UE5 蓝图节点数据 - 运动相关 (Movement)
- * 版本: UE 5.3 / 5.4
- * 
- * 数据结构说明:
- *   id          - 唯一标识
- *   name        - 中文名称
- *   enName      - 英文 / 蓝图中搜索用名称
- *   type        - 节点类型: function(函数), event(事件), macro(宏), variable(变量), pure(纯函数)
- *   category    - 所属大类
- *   subCategory - 子分类 ID (英文标识符，通过 i18n 映射显示名称)
- *   description - 中文功能描述
- *   descEn      - 英文功能描述
- *   difficulty  - 难度等级: essential(必学) / common(常用) / advanced(进阶)
- *   frequency   - 使用频率 0-100 (越高越常用)
- *   inputs      - 输入引脚 [{name, type, desc, descEn}]
- *   outputs     - 输出引脚 [{name, type, desc, descEn}]
- *   tips        - 中文使用提示
- *   tipsEn      - 英文使用提示
- *   related     - 常搭配使用的节点 ID 列表 (使用节点 id 而非 enName)
+ * UE5 Blueprint node data — Movement (legacy monolithic file)
+ * UE version: 5.3 / 5.4
+ *
+ * Field reference:
+ *   id          - Unique id
+ *   name        - Chinese display name
+ *   enName      - English name (Blueprint search)
+ *   type        - function | event | macro | variable | pure
+ *   category    - Top-level category id
+ *   subCategory - Subcategory id (mapped via i18n)
+ *   description - Chinese description
+ *   descEn      - English description
+ *   difficulty  - essential | common | advanced
+ *   frequency   - Usage score 0–100
+ *   inputs      - Input pins [{ name, type, desc, descEn }]
+ *   outputs     - Output pins [{ name, type, desc, descEn }]
+ *   tips        - Chinese tips
+ *   tipsEn      - English tips
+ *   related     - Related node ids (not enName strings)
  */
 
 const NODE_CATEGORIES = [
@@ -95,8 +95,7 @@ const NODE_CATEGORIES = [
 ];
 
 /**
- * 子分类 i18n 映射表
- * key = 子分类 ID (英文标识符), value = i18n key
+ * Subcategory id → i18n key
  */
 const SUB_CATEGORY_I18N = {
     'basicMovement': 'subBasicMovement',
@@ -112,7 +111,7 @@ const SUB_CATEGORY_I18N = {
 const BLUEPRINT_NODES = [
 
     // =============================================
-    //  大类: 运动 (Movement) — 基础移动
+    //  Category: Movement — Basic movement
     // =============================================
 
     {
@@ -236,7 +235,7 @@ const BLUEPRINT_NODES = [
     },
 
     // =============================================
-    //  大类: 运动 (Movement) — 角色控制
+    //  Category: Movement — Character control
     // =============================================
 
     {
@@ -325,7 +324,7 @@ const BLUEPRINT_NODES = [
     },
 
     // =============================================
-    //  大类: 运动 (Movement) — 旋转
+    //  Category: Movement — Rotation
     // =============================================
 
     {
@@ -487,7 +486,7 @@ const BLUEPRINT_NODES = [
     },
 
     // =============================================
-    //  大类: 运动 (Movement) — 跳跃与飞行
+    //  Category: Movement — Jump & flight
     // =============================================
 
     {
@@ -596,7 +595,7 @@ const BLUEPRINT_NODES = [
     },
 
     // =============================================
-    //  大类: 运动 (Movement) — 导航
+    //  Category: Movement — Navigation
     // =============================================
 
     {
@@ -650,7 +649,7 @@ const BLUEPRINT_NODES = [
     },
 
     // =============================================
-    //  大类: 运动 (Movement) — 物理力
+    //  Category: Movement — Physics forces
     // =============================================
 
     {
@@ -725,7 +724,7 @@ const BLUEPRINT_NODES = [
     },
 
     // =============================================
-    //  大类: 运动 (Movement) — 速度与加速度
+    //  Category: Movement — Speed & acceleration
     // =============================================
 
     {
@@ -772,7 +771,7 @@ const BLUEPRINT_NODES = [
     },
 
     // =============================================
-    //  大类: 运动 (Movement) — 插值运动
+    //  Category: Movement — Interpolated motion
     // =============================================
 
     {
@@ -905,7 +904,7 @@ const BLUEPRINT_NODES = [
     },
 
     // =============================================
-    //  常用事件节点 (与运动密切相关)
+    //  Common event nodes (movement-related)
     // =============================================
 
     {

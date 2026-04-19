@@ -1,6 +1,6 @@
 /**
- * UE5 蓝图节点数据 - 数学模块 (Math)
- * 版本: UE 5.3 / 5.4
+ * UE5 Blueprint node data — Math
+ * UE version: 5.3 / 5.4
  */
 
 const MATH_SUB_CATEGORIES = {

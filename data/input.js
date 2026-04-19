@@ -1,9 +1,9 @@
 /**
- * UE5 蓝图节点数据 - 输入模块 (Input)
- * 版本: UE 5.3 / 5.4
+ * UE5 Blueprint node data — Input module
+ * UE version: 5.3 / 5.4
  *
- * 注意：输入绑定（InputAction / InputAxis）通常与项目设置相关。
- * 本模块优先收录“稳定存在、可通用学习”的输入相关节点。
+ * Input bindings (InputAction / InputAxis) depend on project settings.
+ * This module lists stable, generally useful input nodes for learning.
  */
 
 const INPUT_SUB_CATEGORIES = {

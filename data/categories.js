@@ -1,8 +1,6 @@
 /**
- * UE5 蓝图节点分类定义
- * 版本: UE 5.3 / 5.4
- * 
- * 所有分类的元数据定义
+ * Top-level category metadata for the tool
+ * UE version: 5.3 / 5.4
  */
 
 const NODE_CATEGORIES = [
