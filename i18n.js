@@ -392,8 +392,13 @@ const I18N_DATA = {
     }
 };
 
-// Current language (localStorage; default zh)
-let _currentLang = localStorage.getItem('ue5tool_lang') || 'zh';
+// Current language. Always defaults to English on every page load.
+// Intentionally NOT persisted across sessions — this is a docs/tool site,
+// the user can toggle to Chinese mid-session via the top-right button.
+let _currentLang = 'en';
+if (typeof document !== 'undefined') {
+    document.documentElement.lang = 'en';
+}
 
 /**
  * Resolve a translation string for the current language
@@ -425,7 +430,6 @@ function getCurrentLang() {
  */
 function setLanguage(lang) {
     _currentLang = lang;
-    localStorage.setItem('ue5tool_lang', lang);
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
     updateAllI18nElements();
 }

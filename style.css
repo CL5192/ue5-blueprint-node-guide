@@ -4,22 +4,22 @@
    ============================================ */
 
 :root {
-    /* Core palette — UE5-style dark editor */
-    --bg-primary: #1a1a2e;
-    --bg-secondary: #16213e;
-    --bg-tertiary: #0f3460;
-    --bg-card: #1e2a4a;
-    --bg-card-hover: #253456;
-    --bg-sidebar: #111827;
-    --bg-detail: #111827;
+    /* Core palette — neutral near-black, inspired by UE5 editor chrome */
+    --bg-primary: #1a1a1a;
+    --bg-secondary: #232323;
+    --bg-tertiary: #2a2a2a;
+    --bg-card: #1f1f1f;
+    --bg-card-hover: #262626;
+    --bg-sidebar: #141414;
+    --bg-detail: #141414;
 
-    --text-primary: #e2e8f0;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
-    --text-accent: #60a5fa;
+    --text-primary: #e6e6e6;
+    --text-secondary: #a1a1aa;
+    --text-muted: #6b7280;
+    --text-accent: #00a8ff; /* UE signature cyan-blue */
 
-    --border-color: #1e3a5f;
-    --border-light: #2d4a6f;
+    --border-color: #2a2a2a;
+    --border-light: #3a3a3a;
 
     /* UE5 node wire colors */
     --node-function: #2196F3;
@@ -109,7 +109,7 @@ body {
 .logo h1 {
     font-size: 1.05rem;
     font-weight: 600;
-    background: linear-gradient(135deg, #60a5fa, #a78bfa);
+    background: linear-gradient(135deg, #00a8ff, #5dd5ff);
     background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -256,7 +256,7 @@ body {
     gap: 16px;
     padding: 16px 16px 12px;
     border-bottom: 1px solid var(--border-color);
-    background: linear-gradient(180deg, rgba(96,165,250,0.08), rgba(0,0,0,0));
+    background: linear-gradient(180deg, rgba(0,168,255,0.08), rgba(0,0,0,0));
 }
 
 .learning-title h2 {
@@ -316,11 +316,11 @@ body {
 }
 .learning-track-item:hover {
     border-color: var(--border-light);
-    background: rgba(96,165,250,0.06);
+    background: rgba(0,168,255,0.06);
 }
 .learning-track-item.active {
     border-color: var(--node-function);
-    background: rgba(96,165,250,0.12);
+    background: rgba(0,168,255,0.12);
 }
 .learning-track-title {
     font-size: 0.9rem;
@@ -349,8 +349,8 @@ body {
     background: rgba(255,255,255,0.04);
 }
 .learning-step-item.active {
-    background: rgba(96,165,250,0.10);
-    border-color: rgba(96,165,250,0.22);
+    background: rgba(0,168,255,0.10);
+    border-color: rgba(0,168,255,0.22);
 }
 .learning-step-check {
     width: 16px;
@@ -457,8 +457,8 @@ body {
 .learning-node-pill {
     padding: 5px 10px;
     border-radius: 999px;
-    border: 1px solid rgba(96,165,250,0.22);
-    background: rgba(96,165,250,0.08);
+    border: 1px solid rgba(0,168,255,0.22);
+    background: rgba(0,168,255,0.08);
     color: var(--text-accent);
     cursor: pointer;
     transition: var(--transition);
@@ -466,8 +466,8 @@ body {
     font-size: 0.78rem;
 }
 .learning-node-pill:hover {
-    background: rgba(96,165,250,0.16);
-    border-color: rgba(96,165,250,0.35);
+    background: rgba(0,168,255,0.16);
+    border-color: rgba(0,168,255,0.35);
 }
 .learning-node-pill.missing {
     opacity: 0.6;
@@ -539,11 +539,11 @@ body {
 }
 
 .category-item:hover {
-    background: rgba(96, 165, 250, 0.08);
+    background: rgba(0, 168, 255, 0.08);
 }
 
 .category-item.active {
-    background: rgba(96, 165, 250, 0.15);
+    background: rgba(0, 168, 255, 0.15);
 }
 
 .category-item.active::before {
@@ -744,7 +744,7 @@ body {
 .btn-reset-filters:hover {
     border-color: var(--text-accent);
     color: var(--text-primary);
-    background: rgba(96, 165, 250, 0.05);
+    background: rgba(0, 168, 255, 0.05);
 }
 
 /* Filter stats line */
@@ -1276,8 +1276,8 @@ body {
 
 .related-tag {
     padding: 4px 10px;
-    background: rgba(96, 165, 250, 0.1);
-    border: 1px solid rgba(96, 165, 250, 0.2);
+    background: rgba(0, 168, 255, 0.1);
+    border: 1px solid rgba(0, 168, 255, 0.2);
     border-radius: 6px;
     font-size: 0.76rem;
     color: var(--text-accent);
@@ -1287,7 +1287,7 @@ body {
 }
 
 .related-tag:hover {
-    background: rgba(96, 165, 250, 0.2);
+    background: rgba(0, 168, 255, 0.2);
     border-color: var(--text-accent);
 }
 
@@ -1335,7 +1335,7 @@ body {
 .btn-copy-full:hover {
     border-color: var(--text-accent);
     color: var(--text-primary);
-    background: rgba(96, 165, 250, 0.05);
+    background: rgba(0, 168, 255, 0.05);
 }
 
 /* ============ Drag ghost ============ */
